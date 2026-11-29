@@ -1,0 +1,25 @@
+# 构建缓存
+__pycache__/
+*.pyc
+
+# 打包产物
+*.zip
+
+# DE 官方原始导出（体积大，且属官方数据；需要时自行 fetch，见 README）
+/raw/
+
+# 历史备份 zip
+/_backups/
+
+# 审计/临时脚本
+_audit_driver.py
+_audit_out.txt
+_audit_ui.py
+_probe_raw.js
+_xcheck.js
+_mzip.py
+_vzip.py
+
+# 系统文件
+Thumbs.db
+.DS_Store
