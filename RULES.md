@@ -3,7 +3,7 @@
 > 这份文件是**唯一权威**的规则说明。任何涉及「容量 / 极性 / Forma / 槽位数量 / MOD 归属 / 面板公式 / 套装联动」的改动，
 > **必须先改本文件，再改代码，再补 `test.js` 断言**。只改代码不改这里 = 后续必然反复返工。
 
-版本：2026-12-01 · 对应 `test.js` 340 条断言
+版本：2026-12-01 · 对应 `test.js` 350 条断言
 
 ---
 
@@ -327,6 +327,15 @@
 - 死规则已清：`.wspecial`、`.wstance`、`.wf-cap .wcat`、`.wscreen.no-arc`（后者并入 `.wf-screen.wscreen.no-arc`）。
 - 守卫：tests/test.js 新增 6 条（右栏 220px + no-arc 两栏、主要/伤害两段、完成扩容按钮 + 显赫武器不显示、架势独立一行 + 10 槽五列、右栏 wex 功能槽、cfgbar 顶对齐）。
 
+### 显赫同伴的利爪（薇娜丽的利爪，2026-12-01）
+
+- Khora / Khora Prime 的显赫同伴武器不再借用动物通用的「利爪」，独立成 `薇娜丽的利爪` / `薇娜丽的利爪 Prime` 两个单位（`tools/build_comp.py` 生成 `data/cdata.js`）。这样卡面名字就是游戏内名字，且与动物同伴的「利爪」配卡互不干扰。
+- 名字与架势：英文名 `Venari Claws` / `Venari Prime Claws` 取自官方 wiki 同伴模块 `raw/wiki_companions.lua` 的 AttackName；中文名与固定架势名都是「薇娜丽的利爪（Prime）」。数据字段 `fx: 1`（架势固定）+ `stn`（固定架势名）。
+- 数值：伤害 / 暴击 / 触发取自 `raw/wiki_companions.lua` 的 Attacks（薇娜丽 切割 40、Prime 切割 55；暴击 20% ×2、触发 20%）。wiki 爪击表不给多重与攻速，按 1 计（与「利爪」同口径，`src: wiki:Claws (Beast)`）。
+- 架势槽：不可更换、不可用 Forma 改极性（与显赫近战同规则）。固定架势恒与槽位极性匹配 → 容量 +5 × 2 = +10，即 30 × 2（自带催化剂）+ 10 = 70。
+- 薇娜丽 / 薇娜丽 Prime 的极性改为官方 wiki 给出的 `Penjaga / Madurai / Vazarin / Naramon`（原先是 `build_comp.py` 里手写的 `vazarin / vazarin / naramon`）。
+- 近战型判定统一走 `isMeleeLike(w)`（`w.s === 'melee' || w.n === '利爪' || !!w.fx`）：`assets/app.js` 的 `weapConfigs` / `weapBuild` / 架势行 / 左栏「攻击速度」标签 / 卡头「攻速」标签共用一处，避免固定架势单位被当成枪械显示「射速」。
+- 守卫：`tests/test.js` 断言固定架势单位与架势名、两把利爪的伤害、`exaltCompClaw` 映射、`if (w.fx)` 的容量分支、`fixedStance: true, exaltComp: true` 的渲染调用、`isMeleeLike` 统一判定、`CLAW_HOST` 已移除。
 ## 四、改动规程（避免重复返工）
 
 1. **先改本文件**的对照表（状态列写清 ✅ / △ / ❌ 与原因）。
@@ -338,7 +347,7 @@
 ### 常用命令
 
 ```bash
-node tests/test.js               # 计算内核回归（340 条，含规则文件守卫）
+node tests/test.js               # 计算内核回归（350 条，含规则文件守卫）
 node tests/audit_data.js         # 数据覆盖自查（缺口清单）
 python tools/build_data.py       # 战甲 + 战甲 MOD → data/data.js
 python tools/build_weapons.py    # 显赫武器 → data/wdata.js

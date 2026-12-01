@@ -407,13 +407,13 @@ const cwin = {};
 new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/cdata.js'), 'utf8'))(cwin);
 const CDATA = cwin.WF_CDATA;
 
-ok('同伴 + 空战单位 92 个（含动物默认武器「利爪」，部件式同伴已按需求移除）', CDATA.units.length, 92);
+ok('同伴 + 空战单位 94 个（含动物默认武器「利爪」与薇娜丽的利爪，部件式同伴已按需求移除）', CDATA.units.length, 94);
 ok('同伴 / 空战 MOD 237 张', CDATA.mods.length, 237);
 
 const bySlot = {};
 CDATA.units.forEach(u => { bySlot[u.s] = (bySlot[u.s] || 0) + 1; });
 ok('同伴 34 个（含薇娜丽 / 薇娜丽 Prime）', bySlot.companion, 34);
-ok('同伴武器 25 个（24 把 + 利爪）', bySlot.compweapon, 25);
+ok('同伴武器 27 个（24 把 + 利爪 + 薇娜丽的利爪 / 利爪 Prime）', bySlot.compweapon, 27);
 ok('曲翼 5 个', bySlot.archwing, 5);
 ok('曲翼枪械 20 个', bySlot.archgun, 20);
 ok('曲翼近战 8 个', bySlot.archmelee, 8);
@@ -706,6 +706,22 @@ ok('曲翼枪械 8 个 MOD 槽', CDATA.units.filter(u => u.s === 'archgun').ever
     ok('薇娜丽本体生命来自官方 wiki', ven.hp, 900);
     ok('薇娜丽本体护甲来自官方 wiki', ven.ar, 350);
     ok('薇娜丽数值标注来源', ven.src_hp, 'wiki');
+    ok('薇娜丽极性取自官方 wiki 同伴模块', (ven.pol || []).join('/'), 'penjaga/madurai/vazarin/naramon');
+    var claws = (CDATA.units || []).filter(function (u) { return u.n === '薇娜丽的利爪'; })[0] || {};
+    var clawsP = (CDATA.units || []).filter(function (u) { return u.n === '薇娜丽的利爪 Prime'; })[0] || {};
+    ok('薇娜丽的利爪是固定架势单位', claws.fx, 1);
+    ok('薇娜丽的利爪架势名与武器同名', claws.stn, '薇娜丽的利爪');
+    ok('薇娜丽的利爪伤害来自官方 wiki 爪击表', claws.total, 40);
+    ok('薇娜丽的利爪 Prime 伤害来自官方 wiki 爪击表', clawsP.total, 55);
+    ok('显赫同伴的利爪按战甲映射', JSON.stringify(CDATA.exaltCompClaw), '{"Khora":"薇娜丽的利爪","Khora Prime":"薇娜丽的利爪 Prime"}');
+    var appX = fs.readFileSync(srcPath('app.js'), 'utf8');
+    ok('固定架势（w.fx）容量恒 +10', /if \(w\.fx\) \{\r?\n\s+gain = WE\.STANCE_GAIN \* 2;/.test(appX), true);
+    ok('显赫同伴武器按固定架势渲染', appX.indexOf('fixedStance: true, exaltComp: true') >= 0, true);
+    ok('近战型判定统一走 isMeleeLike（利爪 / 薇娜丽的利爪按近战显示攻速）',
+      appX.indexOf('function isMeleeLike(w)') >= 0 && appX.indexOf("isMeleeLike(w) ? '攻击速度' : '射速'") >= 0 &&
+      appX.indexOf("isMeleeLike(w) ? '攻速' : '射速'") >= 0, true);
+    ok('显赫同伴的利爪走官方映射、不再借用动物通用利爪',
+      appX.indexOf('var clawMap = (CD && CD.exaltCompClaw) || {};') >= 0 && appX.indexOf('CLAW_HOST') < 0, true);
     ok('同伴补值文件存在', require('fs').existsSync(path.join(ROOT_DIR, 'raw/companion_fill.json')), true);
     var hounds = ['拜拉猎犬', '铎玛猎犬', '骸克猎犬', '拉姆比欧恐鸟', '尼丘斯恐鸟', '欧罗若恐鸟', '帕拉恐鸟'];
     var stillNull = (CDATA.units || []).filter(function (u) {

@@ -1904,8 +1904,8 @@
   function weapConfigs(name) {
     var w = WMAP[name] || {}, st = weapState(name);
     var cur = cfgOf(name), out = [];
-    var melee = w.s === 'melee' || w.n === '利爪';
-    var fixedStance = !(w.gear || w.unit) && melee;
+    var melee = isMeleeLike(w);
+    var fixedStance = !!w.fx || (!(w.gear || w.unit) && melee);
     for (var i = 0; i < 3; i++) {
       var c = (i === cur) ? weapCapture(st) : (st.cfg && st.cfg[i]);
       if (!c) {
@@ -2938,6 +2938,8 @@
     if (!out.length) out = (mod.t || []).slice(0, 2);
     return out;
   }
+  /** 近战型武器：真近战 / 兽类利爪 / 固定架势的显赫利爪（薇娜丽的利爪） */
+  function isMeleeLike(w) { return !!w && (w.s === 'melee' || w.n === '利爪' || !!w.fx); }
   function weapBuild(name) {
     var st = weapState(name);
     var pick = function (slot) {
@@ -2946,10 +2948,12 @@
         : null;
     };
     var w = WMAP[name] || {};
-    var melee = w.s === 'melee' || w.n === '利爪';
+    var melee = isMeleeLike(w);
     var gain = 0;
     if (melee) {
-      if (w.gear || w.unit) {
+      if (w.fx) {
+        gain = WE.STANCE_GAIN * 2;      // 固定架势（显赫近战 / 薇娜丽的利爪）：恒与槽位匹配 → +10
+      } else if (w.gear || w.unit) {
         // 常规近战 / 兽类利爪：架势（姿态）MOD 满级 +5，极性匹配翻倍 → +10
         var sm = st.stance && st.stance.mod ? WMOD[st.stance.mod.n] : null;
         // 没装架势 MOD 就没有额外容量；装了且极性匹配才翻倍
@@ -3005,10 +3009,10 @@
       node.appendChild(lt);
       var lf = el('div', 'slot-foot');
       var gain = el('span', 'cost gain', '+' + (WE.STANCE_GAIN * 2) + ' 容量');
-      gain.title = '满级架势 +' + WE.STANCE_GAIN + ' 容量，极性匹配翻倍（+10）；显赫武器的架势由官方数据固定，恒为匹配';
+      gain.title = '满级架势 +' + WE.STANCE_GAIN + ' 容量，极性匹配翻倍（+10）；固定架势（显赫武器 / 薇娜丽的利爪）由官方数据给出，恒为匹配';
       lf.appendChild(gain);
       node.appendChild(lf);
-      node.title = '显赫武器的架势由官方数据固定（不可更换、不可用架势 Forma 改极性）';
+      node.title = '该武器的架势由官方数据固定（不可更换、不可用架势 Forma 改极性）';
       return node;
     }
     if (slot.mod && WMOD[slot.mod.n]) {
@@ -3228,7 +3232,6 @@
     }));
   }
 
-  var CLAW_HOST = null;   // 「利爪」当前取谁的数值（显赫同伴渲染时临时指向薇娜丽）
   function renderExalted(wpanel) {
     var card = $('#exaltedCard');
     if (!card) return;
@@ -3270,18 +3273,18 @@
       gear: true, exaltComp: true, onSwap: null
     });
     box.appendChild(c1);
-    var clawName = '利爪';
+    // 薇娜丽自带的利爪：架势固定为「薇娜丽的利爪」，不可更换（与显赫近战同规则 → 恒定 +10 容量）
+    var clawMap = (CD && CD.exaltCompClaw) || {};
+    var clawName = clawMap[S.frame] || '利爪';
     if (WMAP[clawName]) {
-      CLAW_HOST = unitName;                 // 让利爪读这只同伴的爪击数值
       var c2 = document.createElement('div');
       c2.className = 'card inline';
       renderWeaponCard(c2, clawName, {
         title: '显赫同伴武器',
-        tag: '显赫同伴自带的武器 · 不可更换',
-        fixedStance: false, exaltComp: true
+        tag: '显赫同伴自带的武器 · 架势固定 · 不可更换',
+        fixedStance: true, exaltComp: true
       });
       box.appendChild(c2);
-      CLAW_HOST = null;
     }
   }
   /* ---------- 常规武器（主手 / 副手 / 近战） ---------- */
@@ -3389,7 +3392,7 @@
     var w = WMAP[name];
     // 「利爪」的属性随动物不同（官方数据里每只动物的爪击数值不同）
     if (w && w.n === '利爪') {
-      var host = WMAP[CLAW_HOST || S.weapons.companion] || null;
+      var host = WMAP[S.weapons.companion] || null;
       var per = host && w.per ? w.per[host.n] : null;
       if (per) {
         var o = Object.assign({}, per);
@@ -3498,7 +3501,7 @@
       gMain.appendChild(el('div', 'wgrp-h', '主要'));
       var nums = el('div', 'wnums');
       [
-        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr, roundD(w.fr), ''],
+        [isMeleeLike(w) ? '攻击速度' : '射速', panel.fr, roundD(w.fr), ''],
         ['多重射击', panel.ms, roundD(w.ms), 'x']
       ].forEach(function (kv) { numRow(kv, nums); });
       (panel.extra || []).forEach(function (x) {
@@ -3609,7 +3612,7 @@
       ['暴击', w.cc == null ? null : w.cc + '%'],
       ['暴击倍率', w.cd == null ? null : w.cd + 'x'],
       ['触发', w.sc == null ? null : w.sc + '%'],
-      [w.s === 'melee' ? '攻速' : '射速', w.fr == null ? null : w.fr]
+      [isMeleeLike(w) ? '攻速' : '射速', w.fr == null ? null : w.fr]
     ].filter(function (kv) { return kv[1] != null && kv[1] !== '' && kv[1] !== 'undefined%'; })
     .forEach(function (kv) {
       var sp = el('span');
@@ -3624,7 +3627,7 @@
     center.appendChild(cfgbar);
 
     /* 架势（近战 / 兽类利爪）：占网格左上角那一格，与游戏内一致 */
-    if (w.s === 'melee' || w.n === '利爪') {
+    if (isMeleeLike(w)) {
       var srow = el('div', 'wstance-row');
       if (opts.fixedStance) {
         st.stance.stn = w.stn;

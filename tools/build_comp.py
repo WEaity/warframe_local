@@ -380,10 +380,12 @@ def main():
             claw_cn[nm] = per
 
     # Khora 的显赫同伴：Venari / Venari Prime（DE 导出里没有同伴条目，按战甲显赫逻辑补两个单位）
+    # 极性取自官方 wiki 同伴模块 raw/wiki_companions.lua：Penjaga / Madurai / Vazarin / Naramon
+    VENARI_POL = ['penjaga', 'madurai', 'vazarin', 'naramon']
     for nm, en in (('薇娜丽', 'Venari'), ('薇娜丽 Prime', 'Venari Prime')):
         u = {
             'n': nm, 'en': en, 'u': 'codex://' + en, 's': 'companion',
-            'cat': 'Kavat', 'pol': ['vazarin', 'vazarin', 'naramon'],
+            'cat': 'Kavat', 'pol': list(VENARI_POL),
             'slots': 10, 'mr': 0, 'kt': 'animal', 'fixed': 1,
         }
         wf = COMPANION_FILL.get(nm) or {}
@@ -401,6 +403,28 @@ def main():
         'sp': 'penjaga',
         'per': claw_cn,
     })
+
+    # 薇娜丽的显赫利爪：架势固定为「薇娜丽的利爪」（游戏内卡面与武器同名），不可更换。
+    # 固定架势恒与槽位极性匹配 → 容量 +5 × 2 = +10，与显赫近战同规则。
+    for nm, en, host_en in (
+        ('薇娜丽的利爪', 'Venari Claws', 'Venari'),
+        ('薇娜丽的利爪 Prime', 'Venari Prime Claws', 'Venari Prime'),
+    ):
+        per = claw_per.get(host_en) or {}
+        u = {
+            'n': nm, 'en': en, 'u': 'codex://' + en.lower().replace(' ', ''), 's': 'compweapon',
+            'cat': 'Melee', 'pol': [], 'slots': 8, 'mr': 0, 'wf': 'melee', 'fixed': 1,
+            'fx': 1,            # 架势固定，不可更换
+            'stn': nm,          # 固定架势名：与武器同名
+            'stance': 'penjaga',
+            'src': 'wiki:Claws (Beast)',
+        }
+        for k in ('dmg', 'total', 'cc', 'cd', 'sc'):
+            if per.get(k) is not None:
+                u[k] = per[k]
+        u.setdefault('ms', 1)   # wiki 爪击表不给多重 / 攻速，按 1 计（与「利爪」同口径）
+        u.setdefault('fr', 1)
+        units.append(u)
     for w in load('SentinelWeapons.json'):
         e = unit_entry(w, 'compweapon', 8, cn)
         e['wf'] = wf_of(w)
@@ -438,6 +462,8 @@ def main():
         'mods': mods,
         # 战甲的「显赫同伴」：Khora 的 Venari（含 Prime）
         'exaltComp': {'Khora': '薇娜丽', 'Khora Prime': '薇娜丽 Prime'},
+        # 显赫同伴自带的利爪（英文名取自官方 wiki 同伴模块的 AttackName）
+        'exaltCompClaw': {'Khora': '薇娜丽的利爪', 'Khora Prime': '薇娜丽的利爪 Prime'},
     }
     with io.open(OUT, 'w', encoding='utf-8') as f:
         f.write('window.WF_CDATA = ')
