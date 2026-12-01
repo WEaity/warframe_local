@@ -200,50 +200,66 @@ wiki 表里没有攻击速度与多重射击，这两项按 1 计；`src` 字段
 
 ## 文件
 
+页面运行只需要 **`index.html` + `assets/` + `data/`** 三处；其余目录是构建、验证与缓存，删掉不影响双击运行。
+
+### 运行时
+
 | 文件 | 作用 |
 |---|---|
-| `index.html` | 界面与样式（样式内联，`file://` 直接打开，不需要服务器） |
-| `app.js` | 交互逻辑：槽位、选择器、渲染、导出、本地存档 |
-| `engine.js` | 计算内核，纯函数、无 DOM，浏览器与 Node 都能跑 |
-| `data.js` | 数据（121 战甲 / 397 张战甲 mod），由脚本从官方 JSON 生成 |
-| `zh.js` | 官方简中名对照表（`fetch_zh.py` 生成，可留空，空则界面显示英文） |
-| `pol.css` | 极性图标（`fetch_pol.py` 生成，官方图标栅格化后作 CSS mask） |
-| `raw/` | 原始下载的 `Warframes.json` / `Mods.json`（离线兜底） |
-| `fetch_mods.py` | 下载原始数据（分块 Range + 重试，适配代理） |
-| `fill_companion.py` | 从官方 wiki `Module:Companions/data` 补同伴本体属性（先与 DE 数据对照校验） |
-| `fill_stance2.py` | 用 wiki 分类补齐近战架势子类（`action=query&prop=categories`，分类名是单数） |
-| `fill_stance.py` | 尝试从 wiki 武器页补近战架势子类（结论：不可行，保留作记录） |
-| `fill_aura.py` | 从官方 wiki 的 `Module:Warframes/data` 补光环极性，并与 DE 导出交叉校验 |
-| `build_data.py` | 从原始 JSON 抽取、去重、生成 `data.js` |
-| `fetch_zh.py` | 从 DE 官方语言包生成简中名对照表 `zh.js` |
-| `fetch_pol.py` | 从 Warframe Wiki 抓极性图标并生成 `pol.css` |
-| `cdp.py` | 无头 Chrome（CDP）驱动，抓大文件 / 截图验证用 |
-| `build_arcanes.py` | 生成 `adata.js`（赋能数据 + 去重） |
-| `adata.js` | 赋能（Arcane）数据：128 条官方简中赋能（`build_arcanes.py` 生成） |
-| `cdata.js` | 同伴 / 空战数据：96 个单位 + 231 张 MOD（`build_comp.py` 生成） |
-| `build_arcanes.py` | 合并 `raw/Arcanes.json` + `raw/ExportRelicArcane_zh.json` 生成 `adata.js` |
-| `build_comp.py` | 从 `raw/Sentinels.json`/`Pets.json`/`SentinelWeapons.json`/`Arch*.json` 生成 `cdata.js` |
-| `gdata.js` | 常规武器与武器 MOD 数据（571 把武器 / 607 张 MOD） |
-| `build_gear.py` | 生成 `gdata.js`（Primary/Secondary/Melee + Mods + 官方简中） |
-| `wdata.js` | 显赫武器数据（26 把武器 + 531 张武器 mod），由 `build_weapons.py` 生成 |
-| `wengine.js` | 显赫武器的计算内核：容量、伤害/暴击/触发/多重/射速、元素合成、极化规划 |
-| `cn-label.js` | 技能数值行/效果行的中文标签（组合式翻译词表） |
-| `build_passive.py` | 从 `raw/ExportWarframes_zh.json` 抽被动描述生成 `passive-zh.js` |
-| `powers.js` | 战甲技能数据（技能名、消耗、说明、强度/范围/持续），由 `fetch_powers.py` 生成 |
-| `fetch_powers.py` | 用 CDP 从 wiki 抓技能数据（Python 直连被 Cloudflare 403，走浏览器同源 fetch） |
-| `raw/wfdata.lua` / `raw/abdata.lua` | wiki 的 `Module:Warframes/data`、`Module:Ability/data` 原文，`fetch_powers.py` 的输入 |
-| `build_weapons.py` | 从 `Misc.json` 抽显赫武器、从 `Mods.json` 抽武器 mod，生成 `wdata.js` |
-| `sets.js` | 套装联动数据（13 个套装的官方描述与件数表），由 `build_sets.py` 生成 |
-| `build_sets.py` | 从 wiki 件数表 + DE 官方语言包生成 `sets.js` |
-| `zh2.js` | DE **官方简中**卡面（mod 名称 / 描述 / 每级数值行 + 战甲、武器中文名），由 `fetch_zh2.py` 生成 |
-| `fetch_zh2.py` | 从 DE 官方简中导出（`index_zh.txt.lzma` → `PublicExport/Manifest/<文件>!<哈希>`）生成 `zh2.js` |
-| `passive-zh.js` | 战甲被动技能描述（DE 官方简中，`build_passive.py` 生成） |
-| `powers-fill.js` | 手工补录的技能（Sirius & Orion 两形态 8 个技能，来源：游戏内截图） |
-| `powers-zh.js` | 技能官方简中名与描述（127 战甲 / 508 技能），由 `build_powers_zh.py` 生成 |
-| `build_powers_zh.py` | 从 `ExportWarframes_zh.json` 的 `abilities` 抽取技能中文名/描述 |
-| `RULES.md` | 配卡规则权威文档（官方 vs 实现 vs 缺口），改动前必读 |
-| `audit_data.js` | 数据覆盖自查：`node audit_data.js` 输出各数据源的缺口清单 |
-| `test.js` | 计算内核回归测试：`node test.js`（178 条，当前全绿） |
+| `index.html` | 界面与样式（CSS 内联，`file://` 直接打开，不需要服务器） |
+| `assets/app.js` | 交互逻辑：槽位、选择器、拖拽、渲染、导出、本地存档 |
+| `assets/engine.js` | 战甲计算内核：容量、极性、Forma、面板、三套配置联合极化（纯函数、无 DOM） |
+| `assets/wengine.js` | 武器计算内核：容量、IPS 与元素合成、暴击/触发、额外词条、本体属性 |
+| `assets/cn-label.js` | 技能数值行/效果行的中文标签（组合式翻译词表） |
+| `assets/pol.css` | 极性图标（`tools/fetch_pol.py` 生成；`url()` 全是内嵌 data:，无外链） |
+
+### 数据（`data/`，全部由脚本生成，勿手改）
+
+| 文件 | 内容 |
+|---|---|
+| `data/data.js` | 119 个战甲 + 397 张战甲 MOD（141 普通 / 36 光环 / 220 集团卡） |
+| `data/gdata.js` | 571 把常规武器 + 607 张武器 MOD |
+| `data/wdata.js` | 28 把显赫武器 + 531 张武器 MOD |
+| `data/cdata.js` | 92 个同伴/空战单位（同伴 34 / 同伴武器 25 / 曲翼 5 / 曲翼枪械 20 / 曲翼近战 8）+ 237 张 MOD |
+| `data/adata.js` | 124 条赋能（战甲 64 / 主手 14 / 副手 26 / 近战 20） |
+| `data/shard.js` | 执行官源力石：6 色 / 27 个选项 / 5 个槽 |
+| `data/sets.js` | 13 个套装的官方描述与件数表 |
+| `data/powers.js` / `data/powers-zh.js` / `data/powers-fill.js` | 技能数值（115 战甲 / 460 技能）、官方简中名与描述（127 / 508）、手工补录的 Sirius & Orion 8 个技能 |
+| `data/passive-zh.js` | 战甲被动技能描述（DE 官方简中，120 个） |
+| `data/zh.js` / `data/zh2.js` | 官方简中名对照表 / DE 官方简中卡面（1603 MOD、839 武器、127 战甲） |
+
+### 构建工具（`tools/`，全部按 `__file__` 定位，可在任意目录执行）
+
+| 文件 | 作用 |
+|---|---|
+| `tools/build_data.py` | 战甲 + 战甲 MOD → `data/data.js` |
+| `tools/build_weapons.py` | 显赫武器 + 武器 MOD → `data/wdata.js` |
+| `tools/build_gear.py` | 主/副/近战武器 + 武器 MOD → `data/gdata.js` |
+| `tools/build_comp.py` | 同伴 / 曲翼 → `data/cdata.js` |
+| `tools/build_arcanes.py` | 赋能 → `data/adata.js` |
+| `tools/build_shards.py` | 源力石 → `data/shard.js` |
+| `tools/build_sets.py` | 套装 → `data/sets.js` |
+| `tools/build_passive.py` | 被动描述 → `data/passive-zh.js` |
+| `tools/build_powers_zh.py` | 技能简中名/描述 → `data/powers-zh.js` |
+| `tools/fetch_mods.py` | 下载 `raw/*.json`（分块 Range + 重试，适配代理） |
+| `tools/fetch_zh.py` / `tools/fetch_zh2.py` | DE 官方语言包 → `data/zh.js` / `data/zh2.js` |
+| `tools/fetch_pol.py` | 抓官方极性图标 → `assets/pol.css` |
+| `tools/fetch_powers.py` | 用 CDP 从 wiki 抓技能数据 → `data/powers.js`（Python 直连被 Cloudflare 403） |
+| `tools/fill_aura.py` / `tools/fill_companion.py` / `tools/fill_stance2.py` | 从官方 wiki 补光环极性 / 同伴属性 / 架势子类，**先与 DE 数据交叉校验再写入**；`fill_stance.py` 是失败的方案，留作记录 |
+| `tools/cdp.py` | 无头 Chrome（CDP）驱动：抓大文件、冒烟测试、截图 |
+
+### 测试与文档
+
+| 文件 | 作用 |
+|---|---|
+| `tests/test.js` | 计算内核回归：`node tests/test.js`（319 条，当前全绿） |
+| `tests/audit_data.js` | 数据覆盖自查：`node tests/audit_data.js`，输出各数据源的缺口清单 |
+| `RULES.md` | 配卡规则权威文档（官方口径 vs 实现 vs 缺口），改动前必读 |
+| `README.md` | 本文件 |
+| `raw/` | DE 导出与 wiki 原文缓存（约 24 MB，不进 git） |
+| `docs/` | 截图与历史审计报告 |
+| `dist/` | 打包产物（分享用的精简 zip） |
+| `_backups/` | 历史全量 zip 备份 |
 
 ## 计算规则
 
@@ -293,11 +309,10 @@ wiki 表里没有攻击速度与多重射击，这两项按 1 计；`src` 字段
 ### 更新数据
 
 ```bash
-cd wf-calc
 export HTTPS_PROXY=http://127.0.0.1:7892   # 需要能出网的代理
-python fetch_mods.py                        # 重新下载 raw/*.json
-python build_data.py                        # 重新生成 data.js
-node test.js
+python tools/fetch_mods.py                  # 重新下载 raw/*.json
+python tools/build_data.py                  # 重新生成 data/data.js
+node tests/test.js
 ```
 
 ### 界面里的英文
@@ -315,7 +330,7 @@ mod 名称、效果、词条、按钮与提示已经全部走官方简中（`zh2
 1. **先验证再采用**——同一个模块里解析出来的值，先与 DE 已有的数据逐条对照（光环极性 111/112 一致、同伴生命 31/31 一致），一致率足够高才认为解析可信；
 2. **只补空缺、不覆盖**——DE 有值就永远用 DE 的；wiki 只填空缺，并在数据里标注 `src_*: 'wiki'` 与来源页面。
 
-补不上的就明确写进 `RULES.md` 的「官方未发布」，界面留空而不是猜数字：比如 7 只部件式同伴的本体属性、31 把近战的架势子类。
+补不上的就明确写进 `RULES.md` 的「官方未发布」，界面留空而不是猜数字（例如 5 个战甲缺光环极性）；确认官方没有、又只会误导的（7 只部件式同伴）已直接从数据中移除。
 
 ### 技能行的排法
 
@@ -345,8 +360,8 @@ mod 名称、效果、词条、按钮与提示已经全部走官方简中（`zh2
 数据链路：官方清单 `https://content.warframe.com/PublicExport/index_zh.txt.lzma` 解压后每行是 `文件名!内容哈希`，实际文件在 `https://content.warframe.com/PublicExport/Manifest/<文件名>!<哈希>`（少了 `Manifest/` 段会 404）。
 
 ```bash
-python fetch_zh2.py        # 下载 ExportUpgrades_zh / ExportWarframes_zh / ExportWeapons_zh → zh2.js
-python build_powers_zh.py  # 从 ExportWarframes_zh 的 abilities 抽技能中文名/描述 → powers-zh.js
+python tools/fetch_zh2.py        # 下载 ExportUpgrades_zh / ExportWarframes_zh / ExportWeapons_zh → data/zh2.js
+python tools/build_powers_zh.py  # 从 ExportWarframes_zh 的 abilities 抽技能中文名/描述 → data/powers-zh.js
 ```
 
 早期的 `zh.js`（`fetch_zh.py` 生成，只做「英文名 → 中文名」对照）还保留着，作为 `zh2.js` 里查不到时的兜底。
@@ -372,16 +387,16 @@ python build_powers_zh.py  # 从 ExportWarframes_zh 的 abilities 抽技能中�
 
 - 套装加成只对官方数据里有 `modSetValues` 的 mod 生效（目前仅 Umbra 三张）；其它同名组的 mod 在游戏里本来就是各算各的。
 - Exilus 槽只列出数据里带 `isUtility` 标记的 mod（WFCD 从游戏数据推导，共 69 张），游戏里没有这个字段，所以是数据方的判断；光环槽同理只列 36 张光环 mod。
-- 9 个战甲的官方数据缺光环极性（Dante、Excalibur、Helminth、Nekros、Nekros Prime、Protea、Protea Prime、Sevagoth、Sevagoth Prime），光环槽默认未极化，点极性图标可手动设。
+- 5 个战甲的官方数据缺光环极性（Excalibur、Nekros、Nekros Prime、Sevagoth、Sevagoth Prime），光环槽默认未极化，点极性图标可手动设；Dante / Protea / Protea Prime 已按官方 wiki 补为万能极性。
 - Umbra 极性 mod（Umbral 系列）放进非 Umbra、非万能槽时，槽位会标红提示，但不阻止（方便你先算容量再决定要不要极化）。
 - 只展示不计算的效果（施法速度、滑行、抗性等）在槽位里显示文字，不进面板 —— 面板只算上面表格里那几类。
 - 战甲技能的基础伤害不建模；这是配卡台，不是伤害模拟器。
-- 除显赫武器外，普通武器（步枪/手枪/近战）没做 —— 数据只抽了 `Misc.json` 里的 Exalted Weapon。
+- 武器板块已覆盖主手 / 副手 / 近战（571 把，`data/gdata.js`），同伴、同伴武器与空战三件套也各有独立板块。
 - 显赫架势名在官方数据导出里没有字段（`Misc.json` 只有 `stancePolarity`），是按 wiki 组合表人工对照的 7 个名字；Diwata 的 Razorwing、Garuda Talons 的爪类架势属于可换架势，这里统一显示主架势。
 - 套装联动的描述与件数表来自 wiki `Set_Mods` 页 + DE 官方简中语言包；其中 Strain、Tek 两句因为官方模板的占位符顺序与表格列不一致，改写过措辞（数值仍取自表格）。
 
 ## 测试
 
 ```bash
-node test.js    # 178 条断言：容量、光环翻倍/衰减、极性减半/惩罚、万能槽例外、效率上限、耗能下限、套装倍率、Forma 规划、面板叠加、显赫武器伤害与元素合成
+node tests/test.js    # 319 条断言：容量、光环翻倍/衰减、极性减半/惩罚、万能槽例外、效率上限、耗能下限、套装倍率、Forma 规划、面板叠加、元素合成、导出与规则文件守卫
 ```

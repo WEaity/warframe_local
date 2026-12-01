@@ -281,19 +281,32 @@
 ## 四、改动规程（避免重复返工）
 
 1. **先改本文件**的对照表（状态列写清 ✅ / △ / ❌ 与原因）。
-2. 改 `engine.js`（战甲）/ `wengine.js`（武器）——计算只放这两个文件，`app.js` 只做数据搬运与渲染。
-3. `test.js` 补断言，并同步更新本文件顶部的「对应 `test.js` N 条断言」——`test.js` 末尾有守卫断言会核对这个数字，写错会直接失败。
-4. 数据侧改动（`build_*.py`）必须能重跑：`python build_data.py && python build_weapons.py && python build_gear.py && python build_comp.py`。
+2. 改 `assets/engine.js`（战甲）/ `assets/wengine.js`（武器）——计算只放这两个文件，`assets/app.js` 只做数据搬运与渲染。
+3. `tests/test.js` 补断言，并同步更新本文件顶部的「对应 `test.js` N 条断言」——`tests/test.js` 末尾有守卫断言会核对这个数字，写错会直接失败。
+4. 数据侧改动（`tools/build_*.py`）必须能重跑且**生成结果字节一致**：`python tools/build_data.py && python tools/build_weapons.py && python tools/build_gear.py && python tools/build_comp.py`。
 5. 任何「官方说 vs 我们写」的冲突，**以 wiki 原文为准并在此文件记录引文**，不要凭印象改。
 
 ### 常用命令
 
 ```bash
-node test.js                 # 计算内核回归（203 条，含规则文件守卫）
-python build_data.py         # 战甲 + 战甲 MOD → data.js
-python build_weapons.py      # 显赫武器 → wdata.js
-python build_gear.py         # 主/副/近战 + 武器 MOD → gdata.js
-python build_comp.py         # 同伴 / 曲翼 → cdata.js
-python fetch_zh2.py          # DE 官方简中导出 → zh2.js
-python build_powers_zh.py    # 技能简中 → powers-zh.js
+node tests/test.js               # 计算内核回归（319 条，含规则文件守卫）
+node tests/audit_data.js         # 数据覆盖自查（缺口清单）
+python tools/build_data.py       # 战甲 + 战甲 MOD → data/data.js
+python tools/build_weapons.py    # 显赫武器 → data/wdata.js
+python tools/build_gear.py       # 主/副/近战 + 武器 MOD → data/gdata.js
+python tools/build_comp.py       # 同伴 / 曲翼 → data/cdata.js
+python tools/fetch_zh2.py        # DE 官方简中导出 → data/zh2.js
+python tools/build_powers_zh.py  # 技能简中 → data/powers-zh.js
 ```
+
+### 目录约定
+
+| 目录 / 文件 | 内容 | 规则 |
+|---|---|---|
+| `index.html` | 唯一入口 | 只引 `assets/*.js` 与 `data/*.js`（普通 `<script>`，不用 module / fetch，保证 `file://` 可用） |
+| `assets/` | 运行时代码：`app.js`、`engine.js`、`wengine.js`、`cn-label.js`、`pol.css` | 唯一可手改的运行时代码；计算只改 engine / wengine |
+| `data/` | 13 个生成的 `*.js` 数据文件 | **只由 `tools/build_*.py` / `fetch_*.py` 生成，禁止手改**，改完必须重跑测试 |
+| `tools/` | 构建、抓取、补数据、CDP 驱动 | 一律用 `os.path.dirname(os.path.abspath(__file__))` 定位，输出写 `../data` / `../assets` |
+| `tests/` | `test.js`（回归 + 文档守卫）、`audit_data.js`（数据自查） | 改规则必跑 `node tests/test.js` |
+| `raw/` | DE 导出与 wiki 原文缓存（约 24 MB） | 不进 git；缺失时先跑 `tools/fetch_mods.py` 等抓取脚本 |
+| `docs/` / `dist/` / `_backups/` | 截图、打包产物、历史备份 | 不参与运行 |

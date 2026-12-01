@@ -1,6 +1,6 @@
 /* 套装联动数据（自动生成，勿手改）
    来源：wiki.warframe.com/w/Set_Mods 的件数表格 + DE 官方简中语言包
-   重新生成：python build_sets.py */
+   重新生成：python tools/build_sets.py */
 window.WF_SETS = {
  "Amar": {
   "cn": "欺谋狼主之恨",

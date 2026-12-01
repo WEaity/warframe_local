@@ -1,3 +1,10 @@
+
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_APP = os.path.join(_ROOT, 'data')
+_ASSET = os.path.join(_ROOT, 'assets')
+_RAW = os.path.join(_ROOT, 'raw')
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -5,7 +12,7 @@
 Unairu / Umbra / Any），在浏览器里栅格化成 PNG，生成 pol.css（CSS mask）。
 
 为什么要经过浏览器：wiki.warframe.com 有 Cloudflare，Python 直连 403。
-用法：python fetch_pol.py
+用法：python tools/fetch_pol.py
 """
 import base64
 import os
@@ -79,7 +86,7 @@ def main():
         chrome.close()
 
     css = '\n'.join(out) + '\n'
-    with open(os.path.join(HERE, 'pol.css'), 'w', encoding='utf-8') as fh:
+    with open(_ASSET, 'w', encoding='utf-8') as fh:
         fh.write(css)
     print('pol.css %d bytes' % len(css.encode('utf-8')))
 

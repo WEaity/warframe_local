@@ -1,3 +1,10 @@
+
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_APP = os.path.join(_ROOT, 'data')
+_ASSET = os.path.join(_ROOT, 'assets')
+_RAW = os.path.join(_ROOT, 'raw')
 """Fill melee stance family for weapons STANCE_HINTS could not classify, by reading
 the weapon's official wiki page intro (e.g. "The Krohkur is a standalone Grineer sword ...")."""
 import json, os, re, sys, time
@@ -6,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from cdp import Chrome
 
-RAW = os.path.join(HERE, "raw")
+RAW = _RAW
 OUT = os.path.join(RAW, "stance_fill.json")
 
 # 官方词 → Mods.json 里的 stance compatName
@@ -75,7 +82,7 @@ def classify(text):
 
 
 def main():
-    src = open(os.path.join(HERE, "gdata.js"), encoding="utf-8").read()
+    src = open(os.path.join(_APP, 'gdata.js'), encoding="utf-8").read()
     g = json.loads(src[src.index("=") + 1:].strip().rstrip(";"))
     miss = [w for w in g["weapons"] if w.get("s") == "melee" and not w.get("stf") and w.get("en")]
     names = [w["en"] for w in miss]

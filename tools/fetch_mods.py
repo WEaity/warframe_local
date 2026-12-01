@@ -1,3 +1,10 @@
+
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_APP = os.path.join(_ROOT, 'data')
+_ASSET = os.path.join(_ROOT, 'assets')
+_RAW = os.path.join(_ROOT, 'raw')
 import os, time, json, sys
 import urllib.request, urllib.error
 
@@ -5,7 +12,7 @@ os.environ['HTTPS_PROXY'] = 'http://127.0.0.1:7892'
 os.environ['HTTP_PROXY'] = 'http://127.0.0.1:7892'
 
 URL = 'https://raw.githubusercontent.com/WFCD/warframe-items/master/data/json/Mods.json'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw', 'Mods.json')
+OUT = os.path.join(_RAW, 'Mods.json')
 CHUNK = 256 * 1024
 EXPECTED = 5769166
 

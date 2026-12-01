@@ -1,3 +1,10 @@
+
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_APP = os.path.join(_ROOT, 'data')
+_ASSET = os.path.join(_ROOT, 'assets')
+_RAW = os.path.join(_ROOT, 'raw')
 """Fill the 9 frames whose aura polarity is missing in the DE export, using the OFFICIAL wiki
 (wiki.warframe.com) Module:Warframes/data, and validate the parser against DE ground truth."""
 import json, os, re, sys, time
@@ -8,7 +15,7 @@ sys.path.insert(0, HERE)
 from cdp import Chrome
 from fetch_powers import load_lua_tables_at  # 项目里现有的确定性 Lua 表解析器
 
-RAW = os.path.join(HERE, "raw")
+RAW = _RAW
 DUMP_PATH = os.path.join(RAW, "wiki_frames.lua")
 FILL_PATH = os.path.join(RAW, "aura_fill.json")
 

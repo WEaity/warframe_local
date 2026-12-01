@@ -2,11 +2,12 @@ const fs = require('fs');
 const vm = require('vm');
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-const files = ['data.js', 'wdata.js', 'gdata.js', 'cdata.js', 'adata.js', 'shard.js',
-  'powers.js', 'powers-zh.js', 'passive-zh.js', 'zh2.js', 'sets.js', 'zh.js'];
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const files = ['data/data.js', 'data/wdata.js', 'data/gdata.js', 'data/cdata.js', 'data/adata.js', 'data/shard.js', 'data/powers.js', 'data/powers-zh.js', 'data/passive-zh.js', 'data/zh2.js', 'data/sets.js', 'data/zh.js'];
 for (const f of files) {
-  if (!fs.existsSync(f)) continue;
-  vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+  if (!fs.existsSync(path.join(ROOT, f))) continue;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
 }
 const W = ctx.window;
 const D = W.WF_DATA, WD = W.WF_WDATA, GD = W.WF_GDATA, CD = W.WF_CDATA;
