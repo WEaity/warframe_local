@@ -3,7 +3,7 @@
 > 这份文件是**唯一权威**的规则说明。任何涉及「容量 / 极性 / Forma / 槽位数量 / MOD 归属 / 面板公式 / 套装联动」的改动，
 > **必须先改本文件，再改代码，再补 `test.js` 断言**。只改代码不改这里 = 后续必然反复返工。
 
-版本：2026-12-01 · 对应 `test.js` 323 条断言
+版本：2026-12-01 · 对应 `test.js` 329 条断言
 
 ---
 
@@ -284,8 +284,20 @@
 - 作用范围是**所有卡片**：6 个板块（战甲 / 主武器 / 副武器 / 近战 / 同伴 / 空战）、顶部「极化建议 / 福马消耗」，以及板块内部的每张卡（战甲属性面板、战甲 MOD 配置、执行官源力石、技能、显赫武器 / 显赫同伴、每把武器卡、每张同伴与曲翼卡）。
 - 实现：`assets/app.js` 的 `applyFolds()` 在**每次渲染后**遍历 `.card` 补按钮并恢复状态（卡片内容会被重渲染，DOM 上的 class 会丢，所以状态必须存在 `S.fold` 里，随存档持久化）；点击走 `document` 上的事件委托（`toggleFold`），重渲染后无需重绑。
 - 折叠键：板块用 `#<section id>`，板块内的卡片用 `<板块 id>/<标题首段文字>`（例 `frameBoard/战甲属性面板`、`primaryBoard/拉特昂`）；同键冲突时追加 `#n`。
-- CSS：`.card.collapsed > *:not(.card-h) { display: none }`——只隐藏标题栏以外的子节点，所以板块的 `.board-body` / `.board-shard` / `.board-abilities` 会一起收起；箭头旋转 `.card-fold i`。
+- CSS：`.foldable.collapsed > *:not(.card-h) { display: none }`——只隐藏标题栏以外的子节点，所以板块的 `.wf-screen` / `.board-shard` 会一起收起；箭头旋转 `.card-fold i`。折叠宿主是 `.card` **和** `.board-inner`（武器 / 同伴 / 曲翼卡的根节点是后者）。
 - 顺带：顶部导航点「主武器」这类按钮时，若目标板块处于收起状态会**先展开再滚动**（否则会滚到一个只剩标题的细条）；滚动高亮补上了同伴 / 空战两个板块。
+
+### 游戏内同款三栏布局（2026-12-01）
+
+对照游戏内 MOD 界面（用户提供的参考截图）重排，**纯界面**改动，不动任何计算：
+
+- **三栏**：左 = 容量 + 属性面板（战甲再加技能图标）｜中 = 名称 + 配置一/二/三 + 槽位｜右 = 赋能竖排。
+- **三行四列**：#modGrid 自身是 4 列网格，#topRow / #auraRow / #exilusRow / #slotsGrid 全部 `display: contents`，让**首行与 8 个槽成为同一个网格的子项** —— 于是首行第 2 格是光环、第 3 格是 Exilus，左右上角自然空出（对应游戏里光环在左上、Exilus 在右上）。Jade 有两个光环槽时隐藏 #mgSpacerL，两个光环占满首行。
+- **技能**：左栏底部是图标（被动 ◇ + 1~4），**点击才显示数值**（浮层 #abilityDetail），默认 AB_SEL = -1 不展开；双形态战甲（Sirius & Orion）是 9 个图标，形态名只出现在详情标题，不挤图标标签。
+- **武器类复用同一套**：renderWeaponCard 生成 `.wf-screen.wscreen`（左容量 + 伤害/本体属性 + 联动；中名称 + 配置 + 8 槽 + 架势/功能槽 + 极化小结；右赋能）；没有赋能槽的板块（同伴、同伴武器、曲翼、曲翼近战）用 `.wscreen.no-arc` 走两栏。
+- **赋能数量沿用官方**：战甲 2、武器（主/副/近战）各 1、曲翼枪械 2（一主一副）、其余 0 —— 右栏按 ARC_COUNT 自动渲染，不写死。
+- **断点**：≤1180px 右栏转横排，≤720px 整屏单列、槽位降两列。
+- 守卫：tests/test.js 新增 6 条（三栏栅格、display: contents 规则、四个新容器 id、`.wf-screen wscreen`、技能图标 + 点击看数值、左栏单列化）。
 
 ## 四、改动规程（避免重复返工）
 
@@ -298,7 +310,7 @@
 ### 常用命令
 
 ```bash
-node tests/test.js               # 计算内核回归（323 条，含规则文件守卫）
+node tests/test.js               # 计算内核回归（329 条，含规则文件守卫）
 node tests/audit_data.js         # 数据覆盖自查（缺口清单）
 python tools/build_data.py       # 战甲 + 战甲 MOD → data/data.js
 python tools/build_weapons.py    # 显赫武器 → data/wdata.js

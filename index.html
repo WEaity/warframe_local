@@ -553,6 +553,90 @@
 
   body.over-cap #capacityBox { border-color: rgba(224,87,76,.45); }
 
+  /* ---------- 战甲 MOD 界面：左容量/属性/技能 · 中三行四列 · 右赋能 ---------- */
+  .wf-screen {
+    display: grid; grid-template-columns: 300px minmax(0, 1fr) 108px;
+    gap: 16px; padding: 0 14px 14px; align-items: start;
+  }
+  .wf-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .wf-cap { border: 1px solid var(--line); border-radius: 5px; background: #0f141a; padding: 10px 12px; }
+  .wf-cap .cap-num { font-size: 30px; }
+  .wf-cap .cap-state { font-size: 10.5px; white-space: nowrap; }
+  .wf-stats { padding: 0 2px; }
+  .wf-stats .prow { padding: 4px 0; font-size: 12px; }
+  .wf-stats .pk { font-size: 11.5px; color: var(--dim); }
+  .wf-stats .pv { font-family: var(--mono); font-size: 12.5px; margin-left: auto; }
+  .wf-stats .pd { margin-left: 6px; }
+  .wf-stats .psep { margin: 5px 0; border-top: 1px solid var(--line); }
+  .wf-stats .synergy { margin-top: 8px; }
+  .wf-skills { position: relative; border-top: 1px solid var(--line); padding-top: 10px; }
+  .wf-skills-h {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    font-size: 11px; letter-spacing: .06em; color: var(--dim); margin-bottom: 8px;
+  }
+  .wf-skill-icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .wf-skill {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    padding: 7px 2px 6px; border: 1px solid var(--line2); border-radius: 5px; font-family: inherit;
+    background: linear-gradient(180deg, #171d24, #12171d); color: #b9c6d4;
+  }
+  .wf-skill:hover { border-color: var(--gold-dim); color: #e8ecf1; }
+  .wf-skill.on { border-color: var(--gold); color: var(--gold); box-shadow: inset 0 0 0 1px rgba(201,169,97,.4); }
+  .wf-skill .g { font-family: var(--mono); font-size: 15px; line-height: 1; }
+  .wf-skill .n { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wf-skill-detail {
+    position: absolute; left: 0; top: calc(100% + 8px); width: 440px; max-height: 430px; overflow: auto;
+    background: #0e141a; border: 1px solid var(--gold-dim); border-radius: 6px; padding: 12px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.7); z-index: 40;
+  }
+  .wf-detail-h { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .wf-center { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .wf-cfgbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .wf-cfgbar .tag { margin-left: auto; }
+  .wf-frame { display: flex; align-items: center; gap: 8px; }
+  .wf-frame .fc-head { padding: 0; }
+  .wf-frame .fc-name { font-size: 16px; }
+  .wf-frame .fc-sub { margin-top: 0; }
+  .wf-frame .fc-stats { display: none; }
+  /* 三行四列：首行居中放光环 / Exilus，左右上角空出 */
+  .modgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  #modGrid .top-row, #modGrid #auraRow, #modGrid #exilusRow, #modGrid #slotsGrid { display: contents; }
+  #modGrid .top-row.solo { grid-template-columns: none; }
+  .wf-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .wf-arc-h { font-size: 11px; letter-spacing: .08em; color: var(--dim); text-align: center; }
+  .arc-col { display: flex; flex-direction: column; gap: 8px; }
+  .arc-col .arc-slot { flex-direction: column; align-items: flex-start; gap: 3px; min-height: 0; padding: 8px; }
+  .arc-col .arc-slot .a-name { font-size: 11.5px; line-height: 1.35; }
+  .arc-col .arc-slot .arc-eff { display: none; }
+  .arc-col .arc-slot .a-rank { margin-left: 0; }
+  .wf-extra { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+  /* 武器 / 同伴 / 曲翼沿用同一套三栏语言：左容量+属性，中名称+配置+槽位，右赋能 */
+  .wscreen.no-arc { grid-template-columns: 300px minmax(0, 1fr); }
+  .wf-cap .wcap { text-align: left; }
+  .wf-cap .wcap-num { font-size: 26px; }
+  .wf-cap .wcap-tip { text-align: left; }
+  .wf-cap .wcat { margin-top: 7px; }
+  .wf-left .wpanel { display: flex; flex-direction: column; gap: 10px; padding: 0; }
+  .wf-left .ustats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wf-left .urow { padding: 0 2px; margin-bottom: 8px; }
+  .wf-center .wslots { padding: 0; }
+  .wf-center .wspecial { margin-top: 10px; }
+  .wf-center .wforma { padding: 10px 0 0; margin: 0; }
+  .wf-center .wframe-hint { text-align: right; font-size: 11px; color: var(--dim); }
+  @media (max-width: 1180px) {
+    .wf-screen { grid-template-columns: 268px minmax(0, 1fr); }
+    .wf-right { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; }
+    .arc-col { flex-direction: row; flex-wrap: wrap; }
+  }
+  @media (max-width: 720px) {
+    .wf-screen { display: block; }
+    .wf-left { margin-bottom: 14px; }
+    .wf-center { margin-bottom: 14px; }
+    .modgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wf-skill-detail { width: min(440px, 92vw); }
+  }
+
+
   @media (max-width: 1180px) {
     .wrap { grid-template-columns: 1fr; }
 
@@ -561,7 +645,7 @@
     .topbar { gap: 10px; padding: 10px 14px; }
     .toggles { margin-left: 0; width: 100%; justify-content: space-between; }
     .wrap { padding: 12px 14px 30px; }
-    #slotsGrid { grid-template-columns: repeat(2, 1fr); }
+    .modgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .fc-stats { grid-template-columns: repeat(3, 1fr); }
   }
   /* 稀有度底色：槽位卡与选择器行共用 --tier */
@@ -826,33 +910,43 @@
 
   <!-- 1 战甲板块 -->
   <section class="card board" id="frameBoard">
-    <div class="card-h"><span>战甲</span><span class="tag">属性面板 · MOD 配置</span></div>
-    <div class="board-body">
-      <div class="board-col">
-        <div class="card inline" id="frameCard"></div>
-        <div class="card inline">
-          <div class="card-h"><span>战甲属性面板</span><span class="tag">MOD 生效后</span></div>
-          <div class="card-b" id="panelBox"></div>
+    <div class="card-h"><span>战甲</span><span class="tag">容量 · 属性 · 技能 · MOD 配置</span></div>
+    <div class="wf-screen">
+      <div class="wf-left">
+        <div class="wf-cap" id="capacityBox"></div>
+        <div class="wf-stats" id="panelBox"></div>
+        <div class="wf-skills">
+          <div class="wf-skills-h"><span>技能</span><span class="tag">点击图标看数值</span></div>
+          <div class="wf-skill-icons" id="abilityIcons"></div>
+          <div class="wf-skill-detail" id="abilityDetail" hidden></div>
         </div>
       </div>
-      <div class="board-col">
-        <div class="card inline">
-          <div class="card-h"><span>战甲 MOD 配置</span><span class="cfg-host" id="cfgFrame"></span><span class="tag">空槽点击装 MOD · 已装槽点击移除 · 极性徽章切换极性 · 可拖拽换位</span></div>
-          <div class="card-b">
-            <div id="capacityBox"></div>
-            <div class="joint-frame" id="formaFrame"></div>
-            <div class="arc-row" id="arcRowFrame"></div>
-      <div class="top-row" id="topRow">
-              <div id="auraRow"></div>
-              <div id="exilusRow" hidden></div>
-            </div>
-            <div id="slotsGrid"></div>
-            <div class="legend" id="legend"></div>
+      <div class="wf-center">
+        <div class="wf-cfgbar">
+          <div class="wf-frame" id="frameCard"></div>
+          <span class="cfg-host" id="cfgFrame"></span>
+          <span class="tag">空槽点击装 MOD · 已装槽点击移除 · 极性徽章切换极性 · 可拖拽换位</span>
+        </div>
+        <div class="modgrid" id="modGrid">
+          <div class="top-row" id="topRow">
+            <div class="mg-spacer" id="mgSpacerL"></div>
+            <div id="auraRow"></div>
+            <div id="exilusRow" hidden></div>
+            <div class="mg-spacer"></div>
           </div>
+          <div id="slotsGrid"></div>
         </div>
-        <div class="card inline" id="exaltedCard" hidden></div>
-        <div class="board-col" id="exaltedExtra"></div>
+        <div class="legend" id="legend"></div>
+        <div class="joint-frame" id="formaFrame"></div>
       </div>
+      <div class="wf-right">
+        <div class="wf-arc-h">赋能</div>
+        <div class="arc-col" id="arcRowFrame"></div>
+      </div>
+    </div>
+    <div class="wf-extra">
+      <div class="card inline" id="exaltedCard" hidden></div>
+      <div class="board-col" id="exaltedExtra"></div>
     </div>
     <div class="board-shard">
       <div class="card inline" id="shardCard">
@@ -862,9 +956,6 @@
           <div class="synergy" id="shardNotes" hidden></div>
         </div>
       </div>
-    </div>
-    <div class="board-abilities">
-      <div class="card inline" id="abilityCard" hidden></div>
     </div>
   </section>
 

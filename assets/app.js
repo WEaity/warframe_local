@@ -682,18 +682,24 @@
   }
   function renderSlots() {
     var grid = $('#slotsGrid');
+    if (!grid) return;
     grid.innerHTML = '';
     S.slots.forEach(function (slot, i) { grid.appendChild(makeSlot(i, slot, '配卡槽 ' + (i + 1))); });
     var auraRow = $('#auraRow');
     auraRow.innerHTML = '';
-    auraRow.appendChild(makeSlot('aura', S.aura, '光环 Mod'));
-    if (S.frame === 'Jade') auraRow.appendChild(makeSlot('aura2', S.aura2 || { polarity: null, mod: null }, '光环 Mod 2'));
+    auraRow.appendChild(makeSlot('aura', S.aura, '光环 MOD'));
+    if (S.frame === 'Jade') auraRow.appendChild(makeSlot('aura2', S.aura2 || { polarity: null, mod: null }, '光环 MOD 2'));
     var exRow = $('#exilusRow');
     exRow.innerHTML = '';
     exRow.hidden = !S.exilus;
-    $('#topRow').classList.toggle('solo', !S.exilus);
     if (S.exilus) exRow.appendChild(makeSlot('ex', S.ex, 'Exilus 槽'));
+    // 首行只放光环 / Exilus：左侧留空一格，右侧留空一格（Jade 有两个光环槽，占满首行）
+    var spacer = $('#mgSpacerL');
+    if (spacer) spacer.hidden = S.frame === 'Jade';
+    var top = $('#topRow');
+    if (top) top.classList.toggle('solo', !S.exilus);
   }
+
   /* ---------- 渲染：面板 ---------- */
   function renderPanel() {
     var build = engineBuild();
@@ -3070,47 +3076,25 @@
     }
     return cell;
   }
-  function renderAbilities(panel) {
-    var card = $('#abilityCard');
-    if (!card) return;
-    // Prime / Umbra 变体在 wiki 里常常没有独立条目，回退到基础战甲的技能数据
+  /* ---------- 技能：左侧图标 + 点击查看数值 ---------- */
+  var AB_SEL = -1, AB_ENTRIES = [], LAST_PANEL = null;
+  function abilityEntries(panel) {
     var baseFrame = String(S.frame).replace(/ (Prime|Umbra)$/, '');
     var list = POWERS[S.frame] || POWERS[baseFrame] || null;
     var pvFrame = PASV[S.frame] || PASV[baseFrame] || null;
-    if (!panel) { card.innerHTML = ''; card.hidden = true; return; }
-    card.hidden = false;
-    card.innerHTML = '';
-    var head = el('div', 'card-h');
-    head.appendChild(el('span', null, '技能'));
-    head.appendChild(el('span', 'tag', '能量按效率、伤害/范围/持续按面板缩放'));
-    card.appendChild(head);
-    var grid = el('div', 'abgrid');
     var pv = pvFrame || ((window.WF_PASSIVE_FILL || {})[S.frame] ? { d: window.WF_PASSIVE_FILL[S.frame] } : null);
-    grid.appendChild(abilityCell({
-      key: null,
-      name: '被动技能',
-      desc: pv ? pv.d : '这个战甲暂时没有被动技能数据。',
-      lines: []
-    }));
+    var out = [{
+      key: null, icon: '◇', name: '被动',
+      desc: pv ? pv.d : '这个战甲暂时没有被动技能数据。', lines: []
+    }];
     if (!list) {
       for (var pi = 1; pi <= 4; pi++) {
-        grid.appendChild(abilityCell({
-          key: pi,
-          name: '技能 ' + pi,
-          desc: '这个战甲的技能数据暂时缺失（wiki 还没有条目）。',
-          lines: []
-        }));
+        out.push({ key: pi, icon: String(pi), name: '技能 ' + pi, desc: '这个战甲的技能数据暂时缺失（wiki 还没有条目）。', lines: [] });
       }
-      card.appendChild(grid);
-      return;
+      return out;
     }
     var zhList = PZ[S.frame] || PZ[baseFrame] || [];
-    var lastForm = null;
     (list || []).forEach(function (raw, idx) {
-      if (raw.form && raw.form !== lastForm) {
-        lastForm = raw.form;
-        grid.appendChild(el('div', 'ab-formh', raw.form));
-      }
       var a = powerStats(raw, panel);
       var z = zhList[idx];
       var lines = [];
@@ -3133,20 +3117,61 @@
         if (!lb || !/\d/.test(val)) return;
         lines.push({ label: lb, base: val, now: val, changed: false, full: line });
       });
-      grid.appendChild(abilityCell({
+      // 双形态战甲（Sirius & Orion）：图标只留技能名，形态在详情标题里标出
+      out.push({
         key: a.key || (idx + 1),
+        icon: String(a.key || (idx + 1)),
+        form: raw.form || '',
         name: (z && z.n) || label(a.name),
-        cost: a.cost,
-        costBase: a.costBase,
-        drain: a.drain,
-        drainBase: a.drainBase,
+        cost: a.cost, costBase: a.costBase,
+        drain: a.drain, drainBase: a.drainBase,
         desc: (z && z.d) || a.d,
-        lines: lines.slice(0, 6),
+        lines: lines.slice(0, 10),
         augments: a.augments
-      }));
+      });
     });
-    card.appendChild(grid);
+    return out;
   }
+  function renderAbilities(panel) {
+    if (panel) LAST_PANEL = panel;
+    var host = $('#abilityIcons');
+    if (!host) return;
+    AB_ENTRIES = abilityEntries(LAST_PANEL);
+    if (AB_SEL >= AB_ENTRIES.length) AB_SEL = 0;
+    host.innerHTML = '';
+    AB_ENTRIES.forEach(function (e, i) {
+      var b = el('button', 'wf-skill' + (i === AB_SEL ? ' on' : ''));
+      b.type = 'button';
+      b.title = e.name + ' · 点击看数值';
+      b.appendChild(el('span', 'g', e.icon));
+      b.appendChild(el('span', 'n', e.name));
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        AB_SEL = (i === AB_SEL && i !== 0) ? -1 : i;
+        renderAbilities(LAST_PANEL);
+      };
+      host.appendChild(b);
+    });
+    var d = $('#abilityDetail');
+    if (!d) return;
+    d.innerHTML = '';
+    if (AB_SEL < 0 || !AB_ENTRIES[AB_SEL]) { d.hidden = true; return; }
+    var e2 = AB_ENTRIES[AB_SEL];
+    d.hidden = false;
+    var head = el('div', 'wf-detail-h');
+    var x = el('button', 'rk', '×');
+    x.title = '收起';
+    x.onclick = function (ev) { ev.stopPropagation(); AB_SEL = -1; renderAbilities(LAST_PANEL); };
+    head.appendChild(x);
+    d.appendChild(head);
+    d.appendChild(abilityCell({
+      key: e2.key, name: e2.form ? e2.form + ' · ' + e2.name : e2.name,
+      cost: e2.cost, costBase: e2.costBase,
+      drain: e2.drain, drainBase: e2.drainBase,
+      desc: e2.desc, lines: e2.lines, augments: e2.augments
+    }));
+  }
+
   var CLAW_HOST = null;   // 「利爪」当前取谁的数值（显赫同伴渲染时临时指向薇娜丽）
   function renderExalted(wpanel) {
     var card = $('#exaltedCard');
@@ -3321,10 +3346,10 @@
     var noPanel = !w || (w.unit && !w.total) || (!w.unit && !w.total && !w.cc && !w.sc);
     card.innerHTML = '';
     if (!w) { card.hidden = true; return; }
+    /* 标题栏：板块名 + 说明 + 换武器 */
     var head = el('div', 'card-h');
     if (opts.title) head.appendChild(el('span', null, opts.title));
     head.appendChild(el('span', 'tag', opts.tag));
-    if (opts.cfg !== false) head.appendChild(cfgTabs(name, 'mini'));
     if (opts.onSwap) {
       var swap = el('button', 'btn ghost swap', '更换武器');
       swap.onclick = opts.onSwap;
@@ -3347,27 +3372,147 @@
     var allSlots = build.slots.concat(build.exilus ? [build.exilus] : []);
     var panel = applyArcane(WE.computePanel(w, allSlots, { str: opts.str || 100, arcStats: arcStatsFor(name), bonus: shardWeaponBonus((WMAP[name] || {}).s, { energy: frameEnergyNow() }) }), arcEntries(name), 'weapon');
     var plan = WE.formaPlan(build);
-    /* 两栏：左属性面板，右配卡（MOD 槽 + 各板块极化小结） */
-    // 赋能：只有主手 / 副手 / 近战（含显赫武器以外的常规武器）能装
+    // 赋能：主手 / 副手 / 近战 / 曲翼枪械（官方：武器 1 个，曲翼枪械 2 个）
     var ARC_T = { primary: 1, secondary: 1, melee: 1, archgun: 1 };
     var arcType = (w && ARC_T[w.s]) ? w.s : null;
-    if (arcType) {
-      var arcHost = el('div', 'arc-row');
-      card.appendChild(arcHost);
-      setTimeout(function () { renderArcRow(arcHost, name, arcType); }, 0);
+    var isBody = !!(w.unit && (w.s === 'companion' || w.s === 'archwing'));
+    var potato = isBody ? '反应堆' : '催化剂';
+
+    /* 三栏：左 容量 + 属性 · 中 名称 / 配置 + 槽位 · 右 赋能 */
+    var screen = el('div', 'wf-screen wscreen' + (arcType ? '' : ' no-arc'));
+    card.appendChild(screen);
+
+    /* ---------- 左栏 ---------- */
+    var left = el('div', 'wf-left');
+    var capBox = el('div', 'wf-cap' + (plan.fits ? '' : ' over'));
+    var capRow = el('div', 'wcap' + (plan.fits ? '' : ' over'));
+    capRow.appendChild(el('div', 'wcap-num', use.used + ' / ' + cap.total));
+    capRow.appendChild(el('div', 'wcap-tip',
+      '基础 30' + ((st.catalyst || opts.fixedStance) ? ' ×2 ' + potato : '（未装' + potato + '）') +
+      ((w.s === 'melee' || w.n === '利爪') && cap.stanceGain ? ' + 架势 ' + cap.stanceGain : '')));
+    if (!opts.fixedStance) {
+      /* 显赫武器自带催化剂，不给开关 */
+      var cat = el('label', 'wcat');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!st.catalyst;
+      cb.onchange = function () { st.catalyst = cb.checked; render(); };
+      cat.appendChild(cb);
+      cat.appendChild(document.createTextNode(' 奥罗金' + potato));
+      capRow.appendChild(cat);
     }
-    var body = el('div', 'board-body wboard');
-    var panelCol = el('div', 'board-col');
-    var slotsCol = el('div', 'board-col');
-    body.appendChild(panelCol);
-    body.appendChild(slotsCol);
-    /* 头部 */
-    var top = el('div', 'whead');
+    capBox.appendChild(capRow);
+    left.appendChild(capBox);
+    /* 本体属性（同伴 / 曲翼）：和战甲面板同一套算法 */
+    if (w.hp || w.sh || w.ar || w.pw) {
+      var bodyStat = WE.computeBody ? WE.computeBody(w, build.slots) : { hp: w.hp, sh: w.sh, ar: w.ar, pw: w.pw, dr: 0 };
+      var urow = el('div', 'urow');
+      urow.appendChild(el('span', 'urow-t', '本体属性'));
+      if (w.kt) urow.appendChild(el('span', 'urow-tag', w.kt === 'robot' ? '机器' : '动物'));
+      if (bodyStat.ar) urow.appendChild(el('span', 'urow-tag', '护甲减伤 ' + bodyStat.dr + '%'));
+      left.appendChild(urow);
+      var ub = el('div', 'ustats');
+      [['生命', bodyStat.hp, w.hp], ['护盾', bodyStat.sh, w.sh], ['护甲', bodyStat.ar, w.ar], ['能量', bodyStat.pw, w.pw]].forEach(function (r) {
+        if (!r[1] && !r[2]) return;
+        var cell = el('div', 'ustat');
+        cell.appendChild(el('span', 'ustat-k', r[0]));
+        cell.appendChild(el('span', 'ustat-v', String(r[1])));
+        var diff = (r[1] || 0) - (r[2] || 0);
+        if (diff) cell.appendChild(el('span', 'ustat-d', (diff > 0 ? '+' : '') + diff));
+        ub.appendChild(cell);
+      });
+      left.appendChild(ub);
+    }
+    /* 伤害 / 词条面板 + 联动 */
+    if (!noPanel) {
+      var pb = el('div', 'wpanel');
+      var dl = el('div', 'wdmg');
+      panel.dmgList.forEach(function (d) {
+        var row = el('div', 'wdmg-row');
+        row.appendChild(el('span', 'wdmg-k', d.cn));
+        row.appendChild(el('span', 'wdmg-v', String(d.val)));
+        dl.appendChild(row);
+      });
+      var totalRow = el('div', 'wdmg-row total');
+      totalRow.appendChild(el('span', 'wdmg-k', '单次总伤害'));
+      totalRow.appendChild(el('span', 'wdmg-v', panel.total ? String(panel.total) : '—'));
+      dl.appendChild(totalRow);
+      pb.appendChild(dl);
+      if (!w.total) {
+        var miss = el('div', 'wmiss');
+        miss.textContent = '该武器官方导出缺少基础伤害（totalDamage = 0），这里只显示暴击 / 触发等系数';
+        pb.appendChild(miss);
+      }
+      var nums = el('div', 'wnums');
+      [
+        ['暴击几率', panel.cc + '%'],
+        ['暴击倍率', panel.cd + 'x'],
+        ['暴击期望', panel.critAvg + 'x'],
+        ['触发几率', panel.sc + '%'],
+        ['多重射击', panel.ms + 'x'],
+        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr]
+      ].forEach(function (kv) {
+        var row = el('div', 'wnum');
+        row.appendChild(el('span', null, kv[0]));
+        row.appendChild(el('b', null, String(kv[1])));
+        nums.appendChild(row);
+      });
+      (panel.extra || []).forEach(function (x) {
+        var row = el('div', 'wnum extra');
+        row.appendChild(el('span', null, x.cn));
+        row.appendChild(el('b', null, String(x.val) + (x.unit || '')));
+        nums.appendChild(row);
+      });
+      pb.appendChild(nums);
+      var ws = setNotes(panel.setCounts || {});
+      if (ws.length) {
+        var wsBox = el('div', 'synergy wsyn');
+        wsBox.appendChild(el('div', 'syn-h', '联动 · 套装'));
+        ws.forEach(function (line) {
+          var row = el('div', 'syn-row');
+          row.appendChild(el('b', null, line.title));
+          row.appendChild(el('span', null, line.desc));
+          wsBox.appendChild(row);
+        });
+        pb.appendChild(wsBox);
+      }
+      var wArc = arcaneNotes(panel);
+      if (wArc.length) {
+        var wa = el('div', 'synergy wsyn');
+        wa.appendChild(el('div', 'syn-h', '联动 · 赋能'));
+        wArc.forEach(function (a) {
+          var row = el('div', 'syn-row');
+          row.appendChild(el('b', null, a.name + (a.trig ? ' · ' + a.trig + '：' : '：')));
+          row.appendChild(el('span', 'syn-desc', a.text || ''));
+          if (a.from != null && a.to != null && a.from !== a.to) {
+            row.appendChild(el('i', 'syn-pv', (a.cn || '') + ' ' + a.from + ' → ' + a.to));
+          }
+          wa.appendChild(row);
+        });
+        pb.appendChild(wa);
+      }
+      var wSh = shardWeaponNotes(w.s);
+      if (wSh.length) {
+        var wsb = el('div', 'synergy wsyn');
+        wsb.appendChild(el('div', 'syn-h', '联动 · 源力石'));
+        wSh.forEach(function (ln) {
+          var row = el('div', 'syn-row');
+          row.appendChild(el('b', null, ln.title));
+          row.appendChild(el('span', 'syn-desc', ln.desc));
+          wsb.appendChild(row);
+        });
+        pb.appendChild(wsb);
+      }
+      left.appendChild(pb);
+    }
+
+    /* ---------- 中栏：名称 + 配置 + 槽位 + 极化 ---------- */
+    var center = el('div', 'wf-center');
+    var cfgbar = el('div', 'wf-cfgbar');
+    var frameEl = el('div', 'wf-frame');
     var info = el('div', 'winfo');
-    var nameEl = el('div', 'wname', label(name));
-    info.appendChild(nameEl);
-    var sub = el('div', 'wen', [CAT_CN[w.cat] || w.cat || '', 'MR ' + (w.mr || 0)].filter(Boolean).join(' · '));
-    info.appendChild(sub);
+    info.appendChild(el('div', 'wname', label(name)));
+    info.appendChild(el('div', 'wen', [CAT_CN[w.cat] || w.cat || '', 'MR ' + (w.mr || 0)].filter(Boolean).join(' · ')));
     var stats = el('div', 'wstats');
     [
       ['基础伤害' + (panel.str !== 100 ? '（强度 ' + panel.str + '%）' : ''), panel.baseTotal ? panel.base : null],
@@ -3383,53 +3528,17 @@
       stats.appendChild(sp);
     });
     info.appendChild(stats);
-    top.appendChild(info);
-    var right = el('div', 'wcap' + (plan.fits ? '' : ' over'));
-    right.appendChild(el('div', 'wcap-num', use.used + ' / ' + cap.total));
-    var isBody = !!(w.unit && (w.s === 'companion' || w.s === 'archwing'));
-    var potato = isBody ? '反应堆' : '催化剂';
-    right.appendChild(el('div', 'wcap-tip',
-      '基础 30' + ((st.catalyst || opts.fixedStance) ? ' ×2 ' + potato : '（未装' + potato + '）') +
-      ((w.s === 'melee' || w.n === '利爪') && cap.stanceGain ? ' + 架势 ' + cap.stanceGain : '')));
-    if (!opts.fixedStance) {
-      /* 显赫武器自带催化剂，不给开关 */
-      var cat = el('label', 'wcat');
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = !!st.catalyst;
-      cb.onchange = function () { st.catalyst = cb.checked; render(); };
-      cat.appendChild(cb);
-      cat.appendChild(document.createTextNode(' 奥罗金' + potato));
-      right.appendChild(cat);
-    }
-    top.appendChild(right);
-    card.appendChild(top);
-    /* 本体属性（同伴 / 曲翼）：和战甲面板同一套算法，只是不参与 MOD 倍率 */
-    if (w.hp || w.sh || w.ar || w.pw) {
-      var bodyStat = WE.computeBody ? WE.computeBody(w, build.slots) : { hp: w.hp, sh: w.sh, ar: w.ar, pw: w.pw, dr: 0 };
-      var ub = el('div', 'ustats');
-      [['生命', bodyStat.hp, w.hp], ['护盾', bodyStat.sh, w.sh], ['护甲', bodyStat.ar, w.ar], ['能量', bodyStat.pw, w.pw]].forEach(function (r) {
-        if (!r[1] && !r[2]) return;
-        var cell = el('div', 'ustat');
-        cell.appendChild(el('span', 'ustat-k', r[0]));
-        cell.appendChild(el('span', 'ustat-v', String(r[1])));
-        var diff = (r[1] || 0) - (r[2] || 0);
-        if (diff) cell.appendChild(el('span', 'ustat-d', (diff > 0 ? '+' : '') + diff));
-        ub.appendChild(cell);
-      });
-      var urow = el('div', 'urow');
-      urow.appendChild(el('span', 'urow-t', '本体属性'));
-      if (w.kt) urow.appendChild(el('span', 'urow-tag', w.kt === 'robot' ? '机器' : '动物'));
-      if (bodyStat.ar) urow.appendChild(el('span', 'urow-tag', '护甲减伤 ' + bodyStat.dr + '%'));
-      card.appendChild(urow);
-      card.appendChild(ub);
-    }
-    /* 槽位 */
-    var grid = el('div', 'wslots');
+    frameEl.appendChild(info);
+    cfgbar.appendChild(frameEl);
+    if (opts.cfg !== false) cfgbar.appendChild(cfgTabs(name, 'mini'));
+    center.appendChild(cfgbar);
+
+    var grid = el('div', 'wslots modgrid');
     st.slots.forEach(function (sl, i) {
       grid.appendChild(makeWeaponSlot('w:' + name + ':' + i, sl, '武器槽 ' + (i + 1)));
     });
-    /* 特殊槽：架势（近战）/ 功能槽，单独一行，样式同战甲的光环与 Exilus */
+    center.appendChild(grid);
+    /* 特殊槽：架势（近战 / 利爪）/ 功能槽，样式同战甲的光环与 Exilus */
     var special = el('div', 'wspecial');
     if (w.s === 'melee' || w.n === '利爪') {
       var stanceWrap = el('div', 'wstance');
@@ -3446,115 +3555,29 @@
       exWrap.appendChild(makeWeaponSlot('w:' + name + ':ex', st.exu, '功能槽'));
       special.appendChild(exWrap);
     }
-    slotsCol.appendChild(grid);
-    if (special.childNodes.length) slotsCol.appendChild(special);
-    body.appendChild(slotsCol);
-    card.appendChild(body);
-    /* 面板（同伴 / 曲翼本体没有伤害数据，只显示容量） */
-    if (noPanel) { card.hidden = false; return; }
-    var pb = el('div', 'wpanel');
-    var dl = el('div', 'wdmg');
-    panel.dmgList.forEach(function (d) {
-      var row = el('div', 'wdmg-row');
-      row.appendChild(el('span', 'wdmg-k', d.cn));
-      row.appendChild(el('span', 'wdmg-v', String(d.val)));
-      dl.appendChild(row);
-    });
-    var totalRow = el('div', 'wdmg-row total');
-    totalRow.appendChild(el('span', 'wdmg-k', '单次总伤害'));
-    totalRow.appendChild(el('span', 'wdmg-v', panel.total ? String(panel.total) : '—'));
-    dl.appendChild(totalRow);
-    pb.appendChild(dl);
-    if (!w.total) {
-      var miss = el('div', 'wmiss');
-      miss.textContent = '该武器官方导出缺少基础伤害（totalDamage = 0），这里只显示暴击 / 触发等系数';
-      pb.appendChild(miss);
-    }
-    var nums = el('div', 'wnums');
-    [
-      ['暴击几率', panel.cc + '%'],
-      ['暴击倍率', panel.cd + 'x'],
-      ['暴击期望', panel.critAvg + 'x'],
-      ['触发几率', panel.sc + '%'],
-      ['多重射击', panel.ms + 'x'],
-      [w.s === 'melee' ? '攻击速度' : '射速', panel.fr]
-    ].forEach(function (kv) {
-      var row = el('div', 'wnum');
-      row.appendChild(el('span', null, kv[0]));
-      row.appendChild(el('b', null, String(kv[1])));
-      nums.appendChild(row);
-    });
-    (panel.extra || []).forEach(function (x) {
-      var row = el('div', 'wnum extra');
-      row.appendChild(el('span', null, x.cn));
-      row.appendChild(el('b', null, String(x.val) + (x.unit || '')));
-      nums.appendChild(row);
-    });
-    pb.appendChild(nums);
-    var ws = setNotes(panel.setCounts || {});
-    if (ws.length) {
-      var wsBox = el('div', 'synergy wsyn');
-      wsBox.appendChild(el('div', 'syn-h', '联动 · 套装'));
-      ws.forEach(function (line) {
-        var row = el('div', 'syn-row');
-        row.appendChild(el('b', null, line.title));
-        row.appendChild(el('span', null, line.desc));
-        wsBox.appendChild(row);
-      });
-      pb.appendChild(wsBox);
-    }
-    var wArc = arcaneNotes(panel);
-    if (wArc.length) {
-      var wa = el('div', 'synergy wsyn');
-      wa.appendChild(el('div', 'syn-h', '联动 · 赋能'));
-      wArc.forEach(function (a) {
-        var row = el('div', 'syn-row');
-        row.appendChild(el('b', null, a.name + (a.trig ? ' · ' + a.trig + '：' : '：')));
-        row.appendChild(el('span', 'syn-desc', a.text || ''));
-        if (a.from != null && a.to != null && a.from !== a.to) {
-          row.appendChild(el('i', 'syn-pv', (a.cn || '') + ' ' + a.from + ' → ' + a.to));
-        }
-        wa.appendChild(row);
-      });
-      pb.appendChild(wa);
-    }
-    var wSh = shardWeaponNotes(w.s);
-    if (wSh.length) {
-      var wsb = el('div', 'synergy wsyn');
-      wsb.appendChild(el('div', 'syn-h', '联动 · 源力石'));
-      wSh.forEach(function (ln) {
-        var row = el('div', 'syn-row');
-        row.appendChild(el('b', null, ln.title));
-        row.appendChild(el('span', 'syn-desc', ln.desc));
-        wsb.appendChild(row);
-      });
-      pb.appendChild(wsb);
-    }
-    panelCol.appendChild(pb);
-    /* 各板块自己的极化小结（总览也在顶部，但这里保留一行提示） */
+    if (special.childNodes.length) center.appendChild(special);
+    /* 本板块的极化小结（总览在顶部） */
     var fb = el('div', 'wforma');
     renderJoint(fb, jointWeap(name));
-    if (false) {
-      fb.appendChild(el('div', 'hint warn',
-        '还差 ' + plan.deficit + ' 容量，最少再上 ' + formaNeed(plan) + '：'));
-      var ul = el('ul', 'plan-list');
-      plan.plan.forEach(function (p) {
-        var li = el('li');
-        li.appendChild(el('span', 'pl-slot', p.kind === 'exilus' ? '功能槽' : '槽 ' + (p.slot + 1)));
-        li.appendChild(el('span', 'pl-name', label(p.name)));
-        var g = el('span', 'pl-pol');
-        g.appendChild(polIco(p.polarity));
-        li.appendChild(g);
-        var tg = formaTag(p);
-        if (tg) li.appendChild(el('span', 'pl-forma ' + tg.cls, tg.text));
-        li.appendChild(el('span', 'pl-save', '省 ' + p.saving));
-        ul.appendChild(li);
-      });
-      fb.appendChild(ul);
-      fb.appendChild(el('div', 'hint', '极化后剩余容量：' + plan.afterPlan + ' / ' + cap.total));
+    center.appendChild(fb);
+
+    /* ---------- 右栏：赋能 ---------- */
+    var right = null;
+    if (arcType) {
+      right = el('div', 'wf-right');
+      right.appendChild(el('div', 'wf-arc-h', '赋能'));
+      var arcCol = el('div', 'arc-col');
+      right.appendChild(arcCol);
+      screen.appendChild(left);
+      screen.appendChild(center);
+      screen.appendChild(right);
+      renderArcRow(arcCol, name, arcType);
+    } else {
+      screen.appendChild(left);
+      screen.appendChild(center);
     }
-    slotsCol.appendChild(fb);
   }
+
   /* ---------- 常规武器：选武器 ---------- */
   var gearFilter = { group: '', cat: '' };
   function openGearPicker(group) {

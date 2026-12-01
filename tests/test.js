@@ -769,6 +769,25 @@ ok('曲翼枪械 MOD 38 张', CDATA.mods.filter(m => (m.f || [])[0] === 'archgun
     html.indexOf('.foldable.collapsed > *:not(.card-h)') >= 0 && html.indexOf('.card-fold i::before') >= 0, true);
 })();
 
+// ---- 游戏内同款布局：左 容量/属性/技能 · 中 三行四列 · 右 赋能 ----
+(function () {
+  var app = require('fs').readFileSync(srcPath('app.js'), 'utf8');
+  var html = require('fs').readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  ok('布局：三栏栅格 300 / 1fr / 108（战甲与武器共用）',
+    html.indexOf('.wf-screen') >= 0 && /grid-template-columns: 300px minmax\(0, 1fr\) 108px/.test(html), true);
+  ok('布局：首行与 8 槽合为一个四列网格（左右上角空出）',
+    /#modGrid \.top-row, #modGrid #auraRow, #modGrid #exilusRow, #modGrid #slotsGrid \{ display: contents; \}/.test(html), true);
+  ok('布局：战甲板块含 modGrid / abilityIcons / abilityDetail / arcRowFrame',
+    ['id="modGrid"', 'id="abilityIcons"', 'id="abilityDetail"', 'id="arcRowFrame"'].every(function (s) { return html.indexOf(s) >= 0; }), true);
+  ok('布局：武器 / 同伴 / 曲翼卡沿用同一套三栏（wf-screen wscreen）',
+    app.indexOf("'wf-screen wscreen'") >= 0 && html.indexOf('.wscreen.no-arc') >= 0, true);
+  ok('技能：图标列表 + 点击查看数值（abilityEntries / renderAbilities）',
+    app.indexOf('function abilityEntries(') >= 0 && app.indexOf("var AB_SEL = -1") >= 0 &&
+    app.indexOf("$('#abilityIcons')") >= 0 && app.indexOf("$('#abilityDetail')") >= 0, true);
+  ok('布局：左栏内嵌武器面板 / 本体属性改为单列',
+    html.indexOf('.wf-left .wpanel') >= 0 && html.indexOf('.wf-left .ustats') >= 0, true);
+})();
+
 // ---- 规则文件守卫：RULES.md 必须存在、章节齐全、断言数与实际一致 ----
 (function () {
   const BEFORE = pass + fail;   // 本节之前已跑过的断言数
