@@ -558,6 +558,30 @@
     display: grid; grid-template-columns: 300px minmax(0, 1fr) 108px;
     gap: 16px; padding: 0 14px 14px; align-items: start;
   }
+  /* 武器卡右栏要放「赋能 + 功能槽」两张，宽一点 */
+  .wf-screen.wscreen { grid-template-columns: 300px minmax(0, 1fr) 220px; }
+  .wf-screen.wscreen.no-arc { grid-template-columns: 300px minmax(0, 1fr); }
+  .wstance-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .wstance-row > .slot { grid-column: 1; }
+  .wgrp { display: flex; flex-direction: column; gap: 4px; }
+  .wgrp-h {
+    font-size: 10.5px; letter-spacing: .1em; color: var(--gold-dim);
+    border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 2px;
+  }
+  .wgrp .wnums + .wdmg { margin-top: 8px; }
+  /* 完成扩容（奥罗金催化剂 / 反应堆） */
+  .wpotato {
+    padding: 6px 12px; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    color: var(--gold); border-color: var(--gold-dim); background: #141b22;
+  }
+  .wpotato:hover { border-color: var(--gold); background: #1a222a; }
+  .wpotato.on { color: #9aa7b4; border-color: var(--line2); background: transparent; font-weight: 400; }
+  .wpotato-tag { font-size: 10.5px; color: var(--dim); }
+  .wf-cfgbar .cfgsel { margin-left: auto; }
+  .wf-right .wex { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .wf-right .wex .wf-arc-h { text-align: left; }
+  .wf-right .arc-col { align-items: center; }
+  .wf-right .arc-col .arc-slot { width: 108px; }
   .wf-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .wf-cap { border: 1px solid var(--line); border-radius: 5px; background: #0f141a; padding: 10px 12px; }
   .wf-cap .cap-num { font-size: 30px; }
@@ -591,7 +615,7 @@
   }
   .wf-detail-h { display: flex; justify-content: flex-end; margin-bottom: 4px; }
   .wf-center { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .wf-cfgbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .wf-cfgbar { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
   .wf-cfgbar .tag { margin-left: auto; }
   .wf-frame { display: flex; align-items: center; gap: 8px; }
   .wf-frame .fc-head { padding: 0; }
@@ -611,25 +635,26 @@
   .arc-col .arc-slot .a-rank { margin-left: 0; }
   .wf-extra { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
   /* 武器 / 同伴 / 曲翼沿用同一套三栏语言：左容量+属性，中名称+配置+槽位，右赋能 */
-  .wscreen.no-arc { grid-template-columns: 300px minmax(0, 1fr); }
   .wf-cap .wcap { text-align: left; }
   .wf-cap .wcap-num { font-size: 26px; }
   .wf-cap .wcap-tip { text-align: left; }
-  .wf-cap .wcat { margin-top: 7px; }
-  .wf-left .wpanel { display: flex; flex-direction: column; gap: 10px; padding: 0; }
+  .wf-left .wpanel { display: flex; flex-direction: column; gap: 12px; padding: 0; }
   .wf-left .ustats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wf-left .urow { padding: 0 2px; margin-bottom: 8px; }
   .wf-center .wslots { padding: 0; }
-  .wf-center .wspecial { margin-top: 10px; }
   .wf-center .wforma { padding: 10px 0 0; margin: 0; }
   .wf-center .wframe-hint { text-align: right; font-size: 11px; color: var(--dim); }
   @media (max-width: 1180px) {
     .wf-screen { grid-template-columns: 268px minmax(0, 1fr); }
+    .wf-screen.wscreen { grid-template-columns: 268px minmax(0, 1fr); }
     .wf-right { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 10px; }
+    .wf-right .arc-col { flex-direction: row; flex-wrap: wrap; }
     .arc-col { flex-direction: row; flex-wrap: wrap; }
   }
   @media (max-width: 720px) {
     .wf-screen { display: block; }
+    .wf-screen.wscreen { display: block; }
+    .wstance-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wf-left { margin-bottom: 14px; }
     .wf-center { margin-bottom: 14px; }
     .modgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -804,10 +829,9 @@
   .wcat input { accent-color: var(--gold); }
 
   .wslots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 16px; }
-  .wspecial { display: flex; gap: 10px; margin-top: 10px; }
-  .wspecial > div { flex: 0 0 calc(25% - 7.5px); }
+  /* 同伴 10 槽：与游戏内一致排成两行 × 五列 */
+  .wslots.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .wex .slot { border-style: dashed; }
-  .wstance { grid-column: 1 / -1; max-width: 25%; }
   .slot.locked { opacity: .78; cursor: default; }
 
   .wmiss { margin-top:8px; font-size:11.5px; color:#c98a4e; }
@@ -842,8 +866,8 @@
 
   @media (max-width: 900px) {
     .wpanel { grid-template-columns: 1fr; }
-    .wslots { grid-template-columns: repeat(2, 1fr); }
-    .wstance { max-width: 50%; }
+    .wslots, .wslots.five { grid-template-columns: repeat(2, 1fr); }
+    .wstance-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .whead { flex-direction: column; }
     .wcap { text-align: left; }
   }

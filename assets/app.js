@@ -3434,8 +3434,9 @@
     var isBody = !!(w.unit && (w.s === 'companion' || w.s === 'archwing'));
     var potato = isBody ? '反应堆' : '催化剂';
 
-    /* 三栏：左 容量 + 属性 · 中 名称 / 配置 + 槽位 · 右 赋能 */
-    var screen = el('div', 'wf-screen wscreen' + (arcType ? '' : ' no-arc'));
+    /* 三栏：左 容量 + 属性 · 中 名称/配置 + 槽位 · 右 赋能 + 功能槽 */
+    var hasExu = !!(opts.gear && st.exu);
+    var screen = el('div', 'wf-screen wscreen' + ((arcType || hasExu) ? '' : ' no-arc'));
     card.appendChild(screen);
 
     /* ---------- 左栏 ---------- */
@@ -3446,17 +3447,6 @@
     capRow.appendChild(el('div', 'wcap-tip',
       '基础 30' + ((st.catalyst || opts.fixedStance) ? ' ×2 ' + potato : '（未装' + potato + '）') +
       ((w.s === 'melee' || w.n === '利爪') && cap.stanceGain ? ' + 架势 ' + cap.stanceGain : '')));
-    if (!opts.fixedStance) {
-      /* 显赫武器自带催化剂，不给开关 */
-      var cat = el('label', 'wcat');
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = !!st.catalyst;
-      cb.onchange = function () { st.catalyst = cb.checked; render(); };
-      cat.appendChild(cb);
-      cat.appendChild(document.createTextNode(' 奥罗金' + potato));
-      capRow.appendChild(cat);
-    }
     capBox.appendChild(capRow);
     left.appendChild(capBox);
     /* 本体属性（同伴 / 曲翼）：和战甲面板同一套算法 */
@@ -3485,39 +3475,8 @@
     /* 伤害 / 词条面板 + 联动 */
     if (!noPanel) {
       var pb = el('div', 'wpanel');
-      var dl = el('div', 'wdmg');
-      panel.dmgList.forEach(function (d) {
-        var row = el('div', 'wdmg-row');
-        row.appendChild(el('span', 'wdmg-k', d.cn));
-        var dv = el('span', 'wdmg-v', String(d.val));
-        var dbase = (panel.baseDmg || {})[d.key] || 0;
-        markUpDown(dv, d.val, dbase);
-        row.title = d.cn + ' · 原值 ' + dbase;
-        row.appendChild(dv);
-        dl.appendChild(row);
-      });
-      var totalRow = el('div', 'wdmg-row total');
-      totalRow.appendChild(el('span', 'wdmg-k', '单次总伤害'));
-      totalRow.appendChild(numNode('wdmg-v', panel.total ? panel.total : '—', panel.total || 0,
-        panel.base == null ? null : panel.base));
-      if (panel.base != null) totalRow.title = '单次总伤害 · 原值 ' + panel.base + '（未装 MOD 时）';
-      dl.appendChild(totalRow);
-      pb.appendChild(dl);
-      if (!w.total) {
-        var miss = el('div', 'wmiss');
-        miss.textContent = '该武器官方导出缺少基础伤害（totalDamage = 0），这里只显示暴击 / 触发等系数';
-        pb.appendChild(miss);
-      }
-      var nums = el('div', 'wnums');
-      var critAvgBase = roundD(1 + (w.cc / 100) * (w.cd - 1));
-      [
-        ['暴击几率', panel.cc, roundD(w.cc), '%'],
-        ['暴击倍率', panel.cd, roundD(w.cd), 'x'],
-        ['暴击期望', panel.critAvg, critAvgBase, 'x'],
-        ['触发几率', panel.sc, roundD(w.sc), '%'],
-        ['多重射击', panel.ms, roundD(w.ms), 'x'],
-        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr, roundD(w.fr), '']
-      ].forEach(function (kv) {
+      /* 与游戏内一致：左栏先「主要」再「伤害」；数值行带加强绿 / 削弱红与差值 */
+      var numRow = function (kv, host) {
         var row = el('div', 'wnum');
         row.appendChild(el('span', null, kv[0]));
         var bn = el('b', null, String(kv[1]) + (kv[3] || ''));
@@ -3532,15 +3491,60 @@
         } else {
           row.appendChild(bn);
         }
-        nums.appendChild(row);
-      });
+        host.appendChild(row);
+      };
+      /* 主要：射速 / 多重 / 弹匣 / 装填 / 穿透 / 攻击范围 / 连击时间 / 投射物速度 */
+      var gMain = el('div', 'wgrp');
+      gMain.appendChild(el('div', 'wgrp-h', '主要'));
+      var nums = el('div', 'wnums');
+      [
+        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr, roundD(w.fr), ''],
+        ['多重射击', panel.ms, roundD(w.ms), 'x']
+      ].forEach(function (kv) { numRow(kv, nums); });
       (panel.extra || []).forEach(function (x) {
         var row = el('div', 'wnum extra');
         row.appendChild(el('span', null, x.cn));
         row.appendChild(numNode('wv', x.val + (x.unit || ''), x.val, x.base, x.unit || '', x.key === 'reload'));
         nums.appendChild(row);
       });
-      pb.appendChild(nums);
+      gMain.appendChild(nums);
+      pb.appendChild(gMain);
+      /* 伤害：暴击 / 触发 / 各伤害类型 / 总计 */
+      var gDmg = el('div', 'wgrp');
+      gDmg.appendChild(el('div', 'wgrp-h', '伤害'));
+      var crits = el('div', 'wnums');
+      var critAvgBase = roundD(1 + (w.cc / 100) * (w.cd - 1));
+      [
+        ['暴击几率', panel.cc, roundD(w.cc), '%'],
+        ['暴击倍率', panel.cd, roundD(w.cd), 'x'],
+        ['暴击期望', panel.critAvg, critAvgBase, 'x'],
+        ['触发几率', panel.sc, roundD(w.sc), '%']
+      ].forEach(function (kv) { numRow(kv, crits); });
+      gDmg.appendChild(crits);
+      var dl = el('div', 'wdmg');
+      panel.dmgList.forEach(function (d) {
+        var row = el('div', 'wdmg-row');
+        row.appendChild(el('span', 'wdmg-k', d.cn));
+        var dv = el('span', 'wdmg-v', String(d.val));
+        var dbase = (panel.baseDmg || {})[d.key] || 0;
+        markUpDown(dv, d.val, dbase);
+        row.title = d.cn + ' · 原值 ' + dbase;
+        row.appendChild(dv);
+        dl.appendChild(row);
+      });
+      var totalRow = el('div', 'wdmg-row total');
+      totalRow.appendChild(el('span', 'wdmg-k', '总计'));
+      totalRow.appendChild(numNode('wdmg-v', panel.total ? panel.total : '—', panel.total || 0,
+        panel.base == null ? null : panel.base));
+      if (panel.base != null) totalRow.title = '单次总伤害 · 原值 ' + panel.base + '（未装 MOD 时）';
+      dl.appendChild(totalRow);
+      gDmg.appendChild(dl);
+      pb.appendChild(gDmg);
+      if (!w.total) {
+        var miss = el('div', 'wmiss');
+        miss.textContent = '该武器官方导出缺少基础伤害（totalDamage = 0），这里只显示暴击 / 触发等系数';
+        pb.appendChild(miss);
+      }
       var ws = setNotes(panel.setCounts || {});
       if (ws.length) {
         var wsBox = el('div', 'synergy wsyn');
@@ -3583,13 +3587,22 @@
       left.appendChild(pb);
     }
 
-    /* ---------- 中栏：名称 + 配置 + 槽位 + 极化 ---------- */
+    /* ---------- 中栏：完成扩容 + 名称 + 配置 + 架势 + 槽位 + 极化 ---------- */
     var center = el('div', 'wf-center');
     var cfgbar = el('div', 'wf-cfgbar');
+    /* 完成扩容（奥罗金催化剂 / 反应堆）：与游戏内一致放在名称左侧；显赫武器自带 */
+    if (!opts.fixedStance) {
+      var pot = el('button', 'wpotato' + (st.catalyst ? ' on' : ''), st.catalyst ? '已扩容' : '完成扩容');
+      pot.title = st.catalyst
+        ? '已安装奥罗金' + potato + '（容量 ×2）· 点击卸下'
+        : '安装奥罗金' + potato + '：容量 ×2';
+      pot.onclick = function () { st.catalyst = !st.catalyst; render(); };
+      cfgbar.appendChild(pot);
+    }   // 显赫武器自带催化剂：不显示任何按钮 / 标签（卡片头已写明）
     var frameEl = el('div', 'wf-frame');
     var info = el('div', 'winfo');
     info.appendChild(el('div', 'wname', label(name)));
-    info.appendChild(el('div', 'wen', [CAT_CN[w.cat] || w.cat || '', 'MR ' + (w.mr || 0)].filter(Boolean).join(' · ')));
+    info.appendChild(el('div', 'wen', [CAT_CN[w.cat] || w.cat || '', 'MR ' + (w.mr || 0), '等级 30'].filter(Boolean).join(' · ')));
     var stats = el('div', 'wstats');
     [
       ['基础伤害' + (panel.str !== 100 ? '（强度 ' + panel.str + '%）' : ''), panel.baseTotal ? panel.base : null],
@@ -3610,49 +3623,48 @@
     if (opts.cfg !== false) cfgbar.appendChild(cfgTabs(name, 'mini'));
     center.appendChild(cfgbar);
 
-    var grid = el('div', 'wslots modgrid');
+    /* 架势（近战 / 兽类利爪）：占网格左上角那一格，与游戏内一致 */
+    if (w.s === 'melee' || w.n === '利爪') {
+      var srow = el('div', 'wstance-row');
+      if (opts.fixedStance) {
+        st.stance.stn = w.stn;
+        srow.appendChild(makeWeaponSlot('w:' + name + ':stance', st.stance, '架势', true));
+      } else {
+        srow.appendChild(makeWeaponSlot('w:' + name + ':stance', st.stance, '架势', false, true));
+      }
+      center.appendChild(srow);
+    }
+    var grid = el('div', 'wslots modgrid' + (st.slots.length > 8 ? ' five' : ''));
     st.slots.forEach(function (sl, i) {
       grid.appendChild(makeWeaponSlot('w:' + name + ':' + i, sl, '武器槽 ' + (i + 1)));
     });
     center.appendChild(grid);
-    /* 特殊槽：架势（近战 / 利爪）/ 功能槽，样式同战甲的光环与 Exilus */
-    var special = el('div', 'wspecial');
-    if (w.s === 'melee' || w.n === '利爪') {
-      var stanceWrap = el('div', 'wstance');
-      if (opts.fixedStance) {
-        st.stance.stn = w.stn;
-        stanceWrap.appendChild(makeWeaponSlot('w:' + name + ':stance', st.stance, '架势', true));
-      } else {
-        stanceWrap.appendChild(makeWeaponSlot('w:' + name + ':stance', st.stance, '架势', false, true));
-      }
-      special.appendChild(stanceWrap);
-    }
-    if (opts.gear && st.exu) {
-      var exWrap = el('div', 'wex');
-      exWrap.appendChild(makeWeaponSlot('w:' + name + ':ex', st.exu, '功能槽'));
-      special.appendChild(exWrap);
-    }
-    if (special.childNodes.length) center.appendChild(special);
     /* 本板块的极化小结（总览在顶部） */
     var fb = el('div', 'wforma');
     renderJoint(fb, jointWeap(name));
     center.appendChild(fb);
 
-    /* ---------- 右栏：赋能 ---------- */
+    /* ---------- 右栏：赋能（上）+ 功能槽（下） ---------- */
     var right = null;
-    if (arcType) {
+    var arcCol = null;
+    if (arcType || hasExu) {
       right = el('div', 'wf-right');
-      right.appendChild(el('div', 'wf-arc-h', '赋能'));
-      var arcCol = el('div', 'arc-col');
-      right.appendChild(arcCol);
-      screen.appendChild(left);
-      screen.appendChild(center);
-      screen.appendChild(right);
-      renderArcRow(arcCol, name, arcType);
-    } else {
-      screen.appendChild(left);
-      screen.appendChild(center);
+      if (arcType) {
+        right.appendChild(el('div', 'wf-arc-h', '赋能'));
+        arcCol = el('div', 'arc-col');
+        right.appendChild(arcCol);
+      }
+      if (hasExu) {
+        var exBox = el('div', 'wex');
+        exBox.appendChild(el('div', 'wf-arc-h', '功能槽'));
+        exBox.appendChild(makeWeaponSlot('w:' + name + ':ex', st.exu, '功能槽'));
+        right.appendChild(exBox);
+      }
     }
+    screen.appendChild(left);
+    screen.appendChild(center);
+    if (right) screen.appendChild(right);
+    if (arcCol) renderArcRow(arcCol, name, arcType);
   }
 
   /* ---------- 常规武器：选武器 ---------- */

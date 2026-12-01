@@ -788,6 +788,32 @@ ok('曲翼枪械 MOD 38 张', CDATA.mods.filter(m => (m.f || [])[0] === 'archgun
     html.indexOf('.wf-left .wpanel') >= 0 && html.indexOf('.wf-left .ustats') >= 0, true);
 })();
 
+// ---- 武器卡按游戏内 MOD 界面重排：左 容量/两段面板 · 中 架势+8 槽 · 右 赋能+功能槽 ----
+(function () {
+  var app = require('fs').readFileSync(srcPath('app.js'), 'utf8');
+  var html = require('fs').readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  ok('武器卡：右栏 220px 三栏；无赋能的同伴 / 曲翼退回两栏',
+    html.indexOf('.wf-screen.wscreen { grid-template-columns: 300px minmax(0, 1fr) 220px; }') >= 0 &&
+    html.indexOf('.wf-screen.wscreen.no-arc { grid-template-columns: 300px minmax(0, 1fr); }') >= 0, true);
+  ok('武器面板：「主要」与「伤害」两段',
+    app.indexOf("'wgrp-h', '主要'") >= 0 && app.indexOf("'wgrp-h', '伤害'") >= 0 &&
+    html.indexOf('.wgrp-h') >= 0, true);
+  ok('武器卡头：完成扩容按钮；显赫武器不渲染任何按钮',
+    app.indexOf("'wpotato' + (st.catalyst ? ' on' : '')") >= 0 &&
+    app.indexOf("st.catalyst ? '已扩容' : '完成扩容'") >= 0 &&
+    app.indexOf('显赫武器自带催化剂') >= 0, true);
+  ok('近战架势槽独立一行（网格左上）；10 槽单位两行五列',
+    app.indexOf("el('div', 'wstance-row')") >= 0 &&
+    app.indexOf("'wslots modgrid' + (st.slots.length > 8 ? ' five' : '')") >= 0 &&
+    html.indexOf('.wslots.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }') >= 0 &&
+    html.indexOf('.wstance-row { display: grid;') >= 0, true);
+  ok('武器卡右栏：赋能 + 功能槽并列',
+    app.indexOf("el('div', 'wex')") >= 0 && app.indexOf("'wf-arc-h', '功能槽'") >= 0 &&
+    html.indexOf('.wf-right .wex') >= 0, true);
+  ok('武器卡头：扩容按钮顶对齐（align-items: flex-start）',
+    /.wf-cfgbar \{ display: flex; align-items: flex-start;/.test(html), true);
+})();
+
 // ---- 属性联动配色：加强绿 / 削弱红；技能只显示满级数值 ----
 (function () {
   var app = require('fs').readFileSync(srcPath('app.js'), 'utf8');
