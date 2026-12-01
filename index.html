@@ -824,6 +824,18 @@
   .wnum b { font-family: var(--mono); color: #e2e9f0; }
   .wnum.dps { margin-top: 6px; padding-top: 7px; border-top: 1px solid var(--line); }
   .wnum.dps b { color: var(--gold); font-size: 14px; }
+  /* 属性联动配色：高于原值 = 绿，低于原值 = 红（装填速度这类越低越好，用 numNode 反转） */
+  .pv.up, .ab-gn.up, .wdmg-v.up, .ustat-v.up, .wnum b.up, .wnum .wv.up { color: #6fbf73; }
+  .pv.down, .ab-gn.down, .wdmg-v.down, .ustat-v.down, .wnum b.down, .wnum .wv.down { color: #e0574c; }
+  .wdmg-row.total .wdmg-v.up { color: #6fbf73; }
+  .wdmg-row.total .wdmg-v.down { color: #e0574c; }
+  .pd.up, .ustat-d.up, .abcell-d.up, .num-d.up, .wnum-d.up { color: #6fbf73; }
+  .pd.down, .ustat-d.down, .abcell-d.down, .num-d.down, .wnum-d.down { color: #e0574c; }
+  .num-d, .abcell-d, .wnum-d { margin-left: 5px; font-size: 11px; font-style: normal; font-family: var(--mono); }
+  .wnum .wv { font-family: var(--mono); color: #e2e9f0; }
+  .wv-wrap { display: inline-flex; align-items: baseline; }
+  .wv-wrap b.up { color: #6fbf73; }
+  .wv-wrap b.down { color: #e0574c; }
 
   .wforma { padding: 0 16px; border-top: 1px solid var(--line); padding-top: 12px; margin: 0 16px;
             padding-left: 0; padding-right: 0; }
@@ -916,7 +928,7 @@
         <div class="wf-cap" id="capacityBox"></div>
         <div class="wf-stats" id="panelBox"></div>
         <div class="wf-skills">
-          <div class="wf-skills-h"><span>技能</span><span class="tag">点击图标看数值</span></div>
+          <div class="wf-skills-h"><span>技能</span><span class="tag">30 级满级 · 点击图标看数值</span></div>
           <div class="wf-skill-icons" id="abilityIcons"></div>
           <div class="wf-skill-detail" id="abilityDetail" hidden></div>
         </div>

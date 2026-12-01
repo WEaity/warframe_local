@@ -788,6 +788,23 @@ ok('曲翼枪械 MOD 38 张', CDATA.mods.filter(m => (m.f || [])[0] === 'archgun
     html.indexOf('.wf-left .wpanel') >= 0 && html.indexOf('.wf-left .ustats') >= 0, true);
 })();
 
+// ---- 属性联动配色：加强绿 / 削弱红；技能只显示满级数值 ----
+(function () {
+  var app = require('fs').readFileSync(srcPath('app.js'), 'utf8');
+  var html = require('fs').readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  var we = require('fs').readFileSync(srcPath('wengine.js'), 'utf8');
+  ok('属性配色：markUpDown / numNode / pctDelta 均已实现',
+    app.indexOf('function markUpDown(') >= 0 && app.indexOf('function numNode(') >= 0 &&
+    app.indexOf('function pctDelta(') >= 0, true);
+  ok('技能数值只显示满级值（不再渲染「基础 → 当前」双值）',
+    app.indexOf("'ab-gb'") < 0 && app.indexOf("'ab-gn ' + (up ? 'up' : 'down')") >= 0, true);
+  ok('属性配色：绿 / 红两档 CSS',
+    html.indexOf('.pv.up') >= 0 && html.indexOf('.pv.down') >= 0 && html.indexOf('.abcell-d.down') >= 0, true);
+  ok('武器面板：词条带原值，装填速度越低越好单独反转',
+    we.indexOf('baseDmg: baseDmg') >= 0 && app.indexOf("x.key === 'reload'") >= 0 && html.indexOf('.wnum .wv') >= 0, true);
+  ok('面板行悬停可看原值', app.indexOf("' · 原值 '") >= 0, true);
+})();
+
 // ---- 规则文件守卫：RULES.md 必须存在、章节齐全、断言数与实际一致 ----
 (function () {
   const BEFORE = pass + fail;   // 本节之前已跑过的断言数

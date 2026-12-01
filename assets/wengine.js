@@ -284,8 +284,12 @@
       extra.push({ key: k, cn: def[0], unit: def[1], val: Math.round(out * 100) / 100, base: baseVal });
     });
 
+    var baseDmg = {};
+    Object.keys(dmg).forEach(function (k) { baseDmg[k] = round2((base[k] || 0)); });
+
     return {
       base: round2(baseTotal),
+      baseDmg: baseDmg,
       extra: extra,
       setCounts: counts,
       dmg: dmg,

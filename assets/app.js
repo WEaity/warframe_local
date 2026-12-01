@@ -529,6 +529,43 @@
       return (cnValue(head) + (cn ? ' ' + cn : '')).trim();
     }).trim();
   }
+  /* ---------- 数值对比：高于原值=绿(up)，低于原值=红(down) ---------- */
+  /** 取文本里第一个数值，用来算「和原属性」的差值 */
+  function numOf(text) {
+    var m = /-?\d+(?:\.\d+)?/.exec(String(text == null ? '' : text));
+    return m ? parseFloat(m[0]) : null;
+  }
+  /** 百分比差值：+30% / -20%；没有可比数值时返回空串 */
+  function pctDelta(baseText, nowText) {
+    var b = numOf(baseText), n = numOf(nowText);
+    if (b == null || n == null || !b) return '';
+    var p = Math.round((n - b) / Math.abs(b) * 1000) / 10;
+    return p ? (p > 0 ? '+' : '') + p + '%' : '';
+  }
+  function roundD(v) { return Math.round(v * 100) / 100; }
+  /** 四舍五入噪声：变化小于原值的 0.2% 视为「没变」（避免 45.50 → 45.51 这种假差值） */
+  function nearEq(now, base) {
+    var d = Math.abs((Number(now) || 0) - (Number(base) || 0));
+    return d <= Math.max(1e-6, Math.abs(Number(base) || 0) * 0.002);
+  }
+  /** 给数值节点加 up/down；返回差值（0 = 未变化） */
+  function markUpDown(node, now, base) {
+    if (nearEq(now, base)) return 0;
+    var d = (Number(now) || 0) - (Number(base) || 0);
+    node.classList.add(d > 0 ? 'up' : 'down');
+    return d;
+  }
+  /** 「数值 + 绝对差值」节点；lowerIsBetter 用于装填速度这类越低越好的词条 */
+  function numNode(cls, text, now, base, unit, lowerIsBetter) {
+    var box = el('span', cls, String(text));
+    if (base == null || now == null || !isFinite(now) || !isFinite(base)) return box;
+    var d = roundD(now - base);
+    if (!d || nearEq(now, base)) return box;
+    var better = lowerIsBetter ? d < 0 : d > 0;
+    box.classList.add(better ? 'up' : 'down');
+    box.appendChild(el('i', 'num-d ' + (better ? 'up' : 'down'), (d > 0 ? '+' : '') + d + (unit || '')));
+    return box;
+  }
   function polGlyph(p) { return p ? E.POLARITY[p].glyph : '·'; }
   // 极性不再用颜色区分（用户要求），统一中性灰；未极化更暗一档
   var POL_NEUTRAL = '#8f9ba8';
@@ -719,8 +756,10 @@
       var row = el('div', 'prow');
       row.appendChild(el('span', 'pk', r[0]));
       var val = el('span', 'pv', String(r[1]));
+      markUpDown(val, r[1], r[2]);
+      row.title = r[0] + ' · 原值 ' + r[2] + '（30 级 + 满级 MOD）';
       row.appendChild(val);
-      var diff = r[1] - r[2];
+      var diff = nearEq(r[1], r[2]) ? 0 : roundD(r[1] - r[2]);
       if (diff !== 0) {
         var d = el('span', 'pd' + (diff > 0 ? ' up' : ' down'), (diff > 0 ? '+' : '') + diff);
         row.appendChild(d);
@@ -729,7 +768,14 @@
     });
     var drRow = el('div', 'prow');
     drRow.appendChild(el('span', 'pk', '护甲减伤'));
-    drRow.appendChild(el('span', 'pv', panel.dr + '%'));
+    var drBase = Math.round((f.a / (f.a + 300)) * 1000) / 10;
+    var drVal = el('span', 'pv', panel.dr + '%');
+    var drDiff = markUpDown(drVal, panel.dr, drBase);
+    drRow.appendChild(drVal);
+    if (Math.abs(drDiff) >= 0.05) {
+      drRow.appendChild(el('span', 'pd' + (drDiff > 0 ? ' up' : ' down'),
+        (drDiff > 0 ? '+' : '') + (Math.round(drDiff * 10) / 10) + '%'));
+    }
     box.appendChild(drRow);
     box.appendChild(el('div', 'psep'));
     var abil = [
@@ -743,8 +789,9 @@
       row.appendChild(el('span', 'pk', r[0]));
       var v = el('span', 'pv', r[1] + '%');
       if (r[0] === '技能效率' && r[1] >= E.EFF_CAP) v.classList.add('capped');
+      else markUpDown(v, r[1], r[2]);
       row.appendChild(v);
-      var diff = Math.round((r[1] - r[2]) * 10) / 10;
+      var diff = nearEq(r[1], r[2]) ? 0 : Math.round((r[1] - r[2]) * 10) / 10;
       if (diff !== 0) {
         row.appendChild(el('span', 'pd' + (diff > 0 ? ' up' : ' down'), (diff > 0 ? '+' : '') + diff + '%'));
       }
@@ -752,8 +799,10 @@
     });
     var costRow = el('div', 'prow');
     costRow.appendChild(el('span', 'pk', '技能耗能'));
-    costRow.appendChild(el('span', 'pv', '×' + panel.costFactor));
-    if (panel.costFactor <= 0.25) costRow.lastChild.classList.add('capped');
+    var costVal = el('span', 'pv', '×' + panel.costFactor);
+    costRow.appendChild(costVal);
+    if (panel.costFactor <= 0.25) costVal.classList.add('capped');
+    else markUpDown(costVal, 1, panel.costFactor);   // 耗能倍率越低越好
     box.appendChild(costRow);
     var sprintRow = el('div', 'prow');
     sprintRow.appendChild(el('span', 'pk', '冲刺速度'));
@@ -3042,6 +3091,7 @@
       cost.appendChild(document.createTextNode('能量 '));
       var cb = el('b', null, String(opts.cost));
       if (opts.costBase != null && opts.cost < opts.costBase) cb.classList.add('cut');
+      if (opts.costBase != null) cost.title = '满级面板耗能 ' + opts.cost + '（基础 ' + opts.costBase + '）';
       cost.appendChild(cb);
       if (opts.drain != null) {
         var dr = el('span', 'ab-drain');
@@ -3061,14 +3111,20 @@
       row.appendChild(el('span', 'abcell-lb', line.label));
       var vs = el('span', 'abcell-vs');
       if (line.changed) {
-        vs.appendChild(el('span', 'ab-gb', noHint(line.base)));
-        vs.appendChild(el('span', 'ab-arrow', '→'));
-        vs.appendChild(el('span', 'ab-gn', noHint(line.now)));
+        // 战甲/武器统一按 30 级 + 满级 MOD：只显示加成后的满级数值，原值放进悬停提示
+        var nb = numOf(line.base), nn = numOf(line.now);
+        var up = (nn == null || nb == null) ? true : nn >= nb;
+        vs.appendChild(el('span', 'ab-gn ' + (up ? 'up' : 'down'), noHint(line.now)));
+        var pd = pctDelta(line.base, line.now);
+        if (pd) vs.appendChild(el('span', 'abcell-d ' + (up ? 'up' : 'down'), pd));
       } else {
         vs.appendChild(el('span', 'ab-gn', noHint(line.base)));
       }
       row.appendChild(vs);
-      if (line.full) row.title = line.full + (line.fullNow ? '  →  ' + line.fullNow : '');
+      if (line.full) {
+        row.title = (line.changed ? '原值 ' + noHint(line.base) + ' · 当前 ' + noHint(line.now) + '\n' : '') +
+          line.full + (line.fullNow ? '  →  ' + line.fullNow : '');
+      }
       cell.appendChild(row);
     });
     if (opts.augments && opts.augments.length) {
@@ -3416,9 +3472,12 @@
         if (!r[1] && !r[2]) return;
         var cell = el('div', 'ustat');
         cell.appendChild(el('span', 'ustat-k', r[0]));
-        cell.appendChild(el('span', 'ustat-v', String(r[1])));
-        var diff = (r[1] || 0) - (r[2] || 0);
-        if (diff) cell.appendChild(el('span', 'ustat-d', (diff > 0 ? '+' : '') + diff));
+        var uval = el('span', 'ustat-v', String(r[1]));
+        markUpDown(uval, r[1], r[2]);
+        cell.title = r[0] + ' · 原值 ' + (r[2] || 0);
+        cell.appendChild(uval);
+        var diff = nearEq(r[1] || 0, r[2] || 0) ? 0 : roundD((r[1] || 0) - (r[2] || 0));
+        if (diff) cell.appendChild(el('span', 'ustat-d ' + (diff > 0 ? 'up' : 'down'), (diff > 0 ? '+' : '') + diff));
         ub.appendChild(cell);
       });
       left.appendChild(ub);
@@ -3430,12 +3489,18 @@
       panel.dmgList.forEach(function (d) {
         var row = el('div', 'wdmg-row');
         row.appendChild(el('span', 'wdmg-k', d.cn));
-        row.appendChild(el('span', 'wdmg-v', String(d.val)));
+        var dv = el('span', 'wdmg-v', String(d.val));
+        var dbase = (panel.baseDmg || {})[d.key] || 0;
+        markUpDown(dv, d.val, dbase);
+        row.title = d.cn + ' · 原值 ' + dbase;
+        row.appendChild(dv);
         dl.appendChild(row);
       });
       var totalRow = el('div', 'wdmg-row total');
       totalRow.appendChild(el('span', 'wdmg-k', '单次总伤害'));
-      totalRow.appendChild(el('span', 'wdmg-v', panel.total ? String(panel.total) : '—'));
+      totalRow.appendChild(numNode('wdmg-v', panel.total ? panel.total : '—', panel.total || 0,
+        panel.base == null ? null : panel.base));
+      if (panel.base != null) totalRow.title = '单次总伤害 · 原值 ' + panel.base + '（未装 MOD 时）';
       dl.appendChild(totalRow);
       pb.appendChild(dl);
       if (!w.total) {
@@ -3444,23 +3509,35 @@
         pb.appendChild(miss);
       }
       var nums = el('div', 'wnums');
+      var critAvgBase = roundD(1 + (w.cc / 100) * (w.cd - 1));
       [
-        ['暴击几率', panel.cc + '%'],
-        ['暴击倍率', panel.cd + 'x'],
-        ['暴击期望', panel.critAvg + 'x'],
-        ['触发几率', panel.sc + '%'],
-        ['多重射击', panel.ms + 'x'],
-        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr]
+        ['暴击几率', panel.cc, roundD(w.cc), '%'],
+        ['暴击倍率', panel.cd, roundD(w.cd), 'x'],
+        ['暴击期望', panel.critAvg, critAvgBase, 'x'],
+        ['触发几率', panel.sc, roundD(w.sc), '%'],
+        ['多重射击', panel.ms, roundD(w.ms), 'x'],
+        [w.s === 'melee' ? '攻击速度' : '射速', panel.fr, roundD(w.fr), '']
       ].forEach(function (kv) {
         var row = el('div', 'wnum');
         row.appendChild(el('span', null, kv[0]));
-        row.appendChild(el('b', null, String(kv[1])));
+        var bn = el('b', null, String(kv[1]) + (kv[3] || ''));
+        markUpDown(bn, kv[1], kv[2]);
+        row.title = kv[0] + ' · 原值 ' + kv[2] + (kv[3] || '');
+        var pd = pctDelta(kv[2], kv[1]);
+        if (pd) {
+          var wrap = el('span', 'wv-wrap');
+          wrap.appendChild(bn);
+          wrap.appendChild(el('i', 'wnum-d ' + ((kv[1] || 0) >= (kv[2] || 0) ? 'up' : 'down'), pd));
+          row.appendChild(wrap);
+        } else {
+          row.appendChild(bn);
+        }
         nums.appendChild(row);
       });
       (panel.extra || []).forEach(function (x) {
         var row = el('div', 'wnum extra');
         row.appendChild(el('span', null, x.cn));
-        row.appendChild(el('b', null, String(x.val) + (x.unit || '')));
+        row.appendChild(numNode('wv', x.val + (x.unit || ''), x.val, x.base, x.unit || '', x.key === 'reload'));
         nums.appendChild(row);
       });
       pb.appendChild(nums);
