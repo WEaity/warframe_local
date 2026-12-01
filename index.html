@@ -768,6 +768,25 @@
   .ustat-k { display: block; font-size: 10px; color: var(--dim); }
   .ustat-d { margin-left: 5px; font-size: 11.5px; color: #7ed3a2; }
   .ustat-v { display: block; font-size: 16px; font-weight: 700; color: #e8eef6; }
+  /* ---------- 板块展开 / 收缩 ---------- */
+  /* 箭头绝对定位在标题栏右上角，标题区右侧留 40px 给它，不参与 flex 排版（不会把 tag / 按钮挤走） */
+  .card-h { position: relative; padding-right: 40px; }
+  .board-inner > .card-h { padding-right: 40px; }
+  .card-fold {
+    position: absolute; right: 8px; top: 50%; margin-top: -11px;
+    width: 22px; height: 22px; padding: 0;
+    display: grid; place-items: center; border-radius: 4px;
+    border: 1px solid var(--line2); background: #131a21; color: var(--dim);
+    cursor: pointer; transition: color .15s, border-color .15s, background .15s;
+  }
+  .card-fold:hover { color: var(--gold); border-color: var(--gold-dim); background: #1a222b; }
+  .card-fold:focus-visible { outline: 1px solid var(--gold-dim); outline-offset: 1px; }
+  .card-fold i { display: block; font-style: normal; font-size: 10px; line-height: 1; transition: transform .18s; }
+  .card-fold i::before { content: '▾'; }
+  .foldable.collapsed > .card-h { border-bottom-color: transparent; }
+  .foldable.collapsed > .card-h .card-fold i { transform: rotate(-90deg); }
+  .foldable.collapsed > *:not(.card-h) { display: none; }
+
 </style>
   <link rel="stylesheet" href="assets/pol.css">
 </head>
@@ -800,7 +819,7 @@
 
 <main class="wrap">
   <!-- 0 极化建议 / 福马消耗（表头） -->
-  <section class="card board-top">
+  <section class="card board-top" id="formaTop">
     <div class="card-h"><span>极化建议 / 福马消耗</span><span class="tag">整套配卡汇总 · 普通 / 暗影 / 万能 Forma 分开计数</span></div>
     <div class="card-b" id="formaTopBody"></div>
   </section>

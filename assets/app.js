@@ -100,7 +100,8 @@
     weapons: { primary: null, secondary: null, melee: null, companion: null, compweapon: null, archwing: null, archgun: null, archmelee: null },
     gear: null,
     arc: {}, arcR: {}, shard: [null, null, null, null, null],
-    cfg: {}, frameCfg: [null, null, null]
+    cfg: {}, frameCfg: [null, null, null],
+    fold: {}   // 板块展开/收缩状态（键 = 板块 id 或 "板块id/标题"）
   };
   var SET_COUNTS = {};
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -231,6 +232,7 @@
       S.shard = Array.isArray(o.shard) && o.shard.length === 5 ? o.shard : [null, null, null, null, null];
       S.cfg = o.cfg && typeof o.cfg === 'object' ? o.cfg : {};
       S.frameCfg = Array.isArray(o.frameCfg) && o.frameCfg.length === 3 ? o.frameCfg : [null, null, null];
+      S.fold = o.fold && typeof o.fold === 'object' ? o.fold : {};
       // 武器存档里若引用了不存在的 mod，清掉；同时把旧形状的 mod 归一
       Object.keys(S.weap).forEach(function (wn) {
         var wst = S.weap[wn];
@@ -934,6 +936,68 @@
     try { fn(); } catch (e) { window.__errs = window.__errs || {}; window.__errs[name] = e && (e.stack || e.message); }
   }
 
+  /* ---------- 板块展开 / 收缩 ---------- */
+  function foldKeyOf(card) {
+    if (card.id) return '#' + card.id;
+    var head = card.querySelector(':scope > .card-h');
+    var first = head && head.firstElementChild;
+    var name = first && first.tagName === 'SPAN' ? first.textContent.trim() : '';
+    var host = card.closest('section[id]');
+    return (host ? host.id : 'page') + '/' + (name || 'card');
+  }
+  /** 每个 .card 的标题栏右上角补一个箭头；按 S.fold 恢复收起状态（每次渲染后调用） */
+  function applyFolds() {
+    var seen = {}, cards = document.querySelectorAll('.card, .board-inner');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var head = card.querySelector(':scope > .card-h');
+      if (!head) continue;
+      card.classList.add('foldable');
+      var key = foldKeyOf(card);
+      if (seen[key]) { seen[key] += 1; key += '#' + seen[key]; } else { seen[key] = 1; }
+      var btn = head.querySelector(':scope > .card-fold');
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-fold';
+        btn.appendChild(document.createElement('i'));
+        head.appendChild(btn);
+      }
+      btn.dataset.foldKey = key;
+      var closed = !!(S.fold && S.fold[key]);
+      card.classList.toggle('collapsed', closed);
+      btn.title = closed ? '展开' : '收起';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    }
+  }
+  function foldHostOf(btn) { return btn.closest ? btn.closest('.foldable') : null; }
+  function setFold(btn, closed) {
+    var card = foldHostOf(btn);
+    if (!card) return;
+    var key = btn.dataset.foldKey || foldKeyOf(card);
+    S.fold = S.fold || {};
+    if (closed) S.fold[key] = 1; else delete S.fold[key];
+    card.classList.toggle('collapsed', closed);
+    btn.title = closed ? '展开' : '收起';
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  }
+  function toggleFold(btn) {
+    var card = foldHostOf(btn);
+    if (!card) return;
+    setFold(btn, !card.classList.contains('collapsed'));
+    save();
+  }
+  /** 顶部导航跳转前先把目标板块展开，否则会滚到一个只剩标题的条上 */
+  function expandBoard(id) {
+    var b = document.getElementById(id);
+    if (!b || !b.classList.contains('collapsed')) return;
+    var btn = b.querySelector(':scope > .card-h > .card-fold');
+    if (btn) { setFold(btn, false); save(); }
+    else { b.classList.remove('collapsed'); }
+  }
+
   function render() {
     renderFrameCard();
     SET_COUNTS = E.setCounts(activeMods(engineBuild()));
@@ -954,6 +1018,7 @@
     guard('gear', function () { renderGearBoards(); });
     guard('units', function () { renderUnitBoards(); });
     guard('formaTop', function () { renderFormaTop(); });
+    guard('folds', applyFolds);
     document.body.classList.toggle('over-cap', !E.formaPlan(info.build).fits);
     save();
   }
@@ -3796,6 +3861,7 @@
       b.onclick = function () {
         var el2 = document.getElementById(b.dataset.board);
         if (!el2) return;
+        expandBoard(b.dataset.board);
         navLockUntil = Date.now() + 900;
         window.scrollTo({ top: el2.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' });
         tabNav.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
@@ -3805,7 +3871,7 @@
     window.addEventListener('scroll', function () {
       if (Date.now() < navLockUntil) return;
       var y = window.scrollY + 90, cur = null;
-      ['frameBoard', 'primaryBoard', 'secondaryBoard', 'meleeBoard'].forEach(function (id) {
+      ['frameBoard', 'primaryBoard', 'secondaryBoard', 'meleeBoard', 'companionBoard', 'archwingBoard'].forEach(function (id) {
         var e = document.getElementById(id);
         if (e && e.getBoundingClientRect().top + window.scrollY <= y) cur = id;
       });
@@ -3815,6 +3881,14 @@
       });
     }, { passive: true });
   }
+  /* 板块展开 / 收缩：箭头按钮（事件委托，重渲染后无需重绑） */
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.card-fold') : null;
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleFold(b);
+    });
   $('#exportBtn').onclick = openExport;
     $('#resetBtn').onclick = function () { freshBuild(S.frame); render(); };
     renderLegend();

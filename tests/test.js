@@ -756,6 +756,19 @@ ok('同伴 MOD 池 137 张', cMods.length, 137);
 ok('同伴 MOD 全带家族标记', cMods.every(m => Array.isArray(m.f) && m.f.length), true);
 ok('曲翼枪械 MOD 38 张', CDATA.mods.filter(m => (m.f || [])[0] === 'archgun').length, 38);
 
+// ---- 板块展开 / 收缩（标题栏右上角箭头）----
+(function () {
+  var app = require('fs').readFileSync(srcPath('app.js'), 'utf8');
+  var html = require('fs').readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+  ok('板块折叠：渲染后统一注入箭头按钮',
+    app.indexOf('function applyFolds(') >= 0 && app.indexOf("guard('folds', applyFolds);") >= 0, true);
+  ok('板块折叠：收起状态存 S.fold 并随存档持久化',
+    /S\.fold = o\.fold/.test(app) && /if \(closed\) S\.fold\[key\] = 1;/.test(app), true);
+  ok('板块折叠：箭头点击用事件委托', app.indexOf("closest('.card-fold')") >= 0, true);
+  ok('板块折叠：CSS 收起规则与箭头样式',
+    html.indexOf('.foldable.collapsed > *:not(.card-h)') >= 0 && html.indexOf('.card-fold i::before') >= 0, true);
+})();
+
 // ---- 规则文件守卫：RULES.md 必须存在、章节齐全、断言数与实际一致 ----
 (function () {
   const BEFORE = pass + fail;   // 本节之前已跑过的断言数
