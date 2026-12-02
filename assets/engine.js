@@ -492,10 +492,20 @@
     var i;
     for (i = cur.length; i < n; i++) cur[i] = null;
 
+    /* 按槽位顺序计算实际占用（保留空槽占位）；与主容量卡同一口径 */
+    function usedInPlace(p, mods) {
+      var sum = 0;
+      (mods || []).forEach(function (m, i) {
+        if (!m) return;
+        var pol = i < p.length ? p[i] : null;
+        sum += costOf(pol, m.p, m.d);
+      });
+      return sum;
+    }
     function evaluate(p) {
       return (configs || []).map(function (c) {
-        var r = bestUsed(p, c.mods || []);
-        return { label: c.label, cap: c.cap, used: r.used, over: Math.max(0, r.used - c.cap) };
+        var used = c.ordered ? usedInPlace(p, c.mods || []) : bestUsed(p, c.mods || []).used;
+        return { label: c.label, cap: c.cap, used: used, over: Math.max(0, used - c.cap) };
       });
     }
     function totalOver(ev) {

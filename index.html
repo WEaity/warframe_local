@@ -14,7 +14,7 @@
     --line2: #333d49;
     --text: #dfe4ea;
     --dim: #8a95a1;
-    --dimmer: #5c6673;
+    --dimmer:#7f8a97;
     --gold: #c9a961;
     --gold-dim: #8a7442;
     --ok: #5fbf7f;
@@ -305,6 +305,7 @@
   }
   .slot:hover { border-color: var(--pol-soft); box-shadow: 0 2px 14px rgba(0,0,0,.45); }
   .slot:active { transform: translateY(1px); }
+  .slot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .slot.empty { border-style: dashed; border-color: #2f3841; background: #0f141a; }
   .slot.empty:hover { border-color: var(--gold-dim); }
   .slot.match { background: linear-gradient(180deg, #1a2229, #141a20); }
@@ -368,7 +369,7 @@
   .rank { display: flex; align-items: center; gap: 1px; }
   .rank .rv { font-family: var(--mono); font-size: 10.5px; color: var(--dimmer); min-width: 22px; text-align: center; }
   .rk {
-    width: 17px; height: 17px; line-height: 14px; text-align: center; font-size: 12px;
+    width: 24px; height: 24px; line-height: 22px; text-align: center; font-size: 12px;
     border: 1px solid #2b343e; border-radius: 3px; color: var(--dim); background: #131920;
   }
   .rk:hover:not(:disabled) { color: var(--gold); border-color: var(--gold-dim); }
@@ -379,6 +380,14 @@
   .slot-empty div { font-size: 10.5px; letter-spacing: .06em; }
   .slot.empty:hover .slot-empty .plus { color: var(--gold-dim); }
 
+  .status-note {
+    position: fixed; right: 18px; bottom: 18px; z-index: 90;
+    max-width: 420px; padding: 9px 13px; border-radius: 6px;
+    background: #1b222b; border: 1px solid var(--line2); color: var(--txt);
+    font-size: 12px; line-height: 1.5; box-shadow: 0 8px 28px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s;
+  }
+  .status-note.on { opacity: 1; transform: none; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 14px 14px; font-size: 10.5px; color: var(--dimmer); }
   .legend > span { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -938,12 +947,6 @@
 </header>
 
 <main class="wrap">
-  <!-- 0 极化建议 / 福马消耗（表头） -->
-  <section class="card board-top" id="formaTop">
-    <div class="card-h"><span>极化建议 / 福马消耗</span><span class="tag">整套配卡汇总 · 普通 / 暗影 / 万能 Forma 分开计数</span></div>
-    <div class="card-b" id="formaTopBody"></div>
-  </section>
-
   <!-- 1 战甲板块 -->
   <section class="card board" id="frameBoard">
     <div class="card-h"><span>战甲</span><span class="tag">容量 · 属性 · 技能 · MOD 配置</span></div>
@@ -993,6 +996,12 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- 0 极化建议 / 福马消耗（表头） -->
+  <section class="card board-top" id="formaTop">
+    <div class="card-h"><span>极化建议 / 福马消耗</span><span class="tag">整套配卡汇总 · 普通 / 暗影 / 万能 Forma 分开计数</span></div>
+    <div class="card-b" id="formaTopBody"></div>
   </section>
 
   <!-- 5 同伴板块 -->

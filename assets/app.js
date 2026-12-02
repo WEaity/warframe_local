@@ -75,6 +75,24 @@
     return e && (e.n || (e.s && e.s.length) || e.d) ? e : null;
   }
   var STORE_KEY = 'wf-calc-build-v2';
+  var STORE_VER = 3;
+  var BAK_KEY = STORE_KEY + '-bak';
+  var LOADED_VER = STORE_VER;      // 读档时的存档版本（<3 时首帧迁移折叠键）
+  var NOTE_T = 0;
+  /** 非致命提示：控制台 + 右下角 6 秒气泡（替代静默吞错） */
+  function note(msg) {
+    try { console.warn('[配卡台]', msg); } catch (e) {}
+    try {
+      var host = document.getElementById('statusNote');
+      if (!host) {
+        host = document.createElement('div'); host.id = 'statusNote'; host.className = 'status-note';
+        document.body.appendChild(host);
+      }
+      host.textContent = msg; host.classList.add('on');
+      clearTimeout(NOTE_T);
+      NOTE_T = setTimeout(function () { host.classList.remove('on'); }, 6000);
+    } catch (e2) {}
+  }
   /* Exilus 资格来自数据（WFCD 的 isUtility 标记），不再手工维护名单 */
   function isExilus(m) { return !!(m && m.x); }
   /* ---------- mod 家族：同一张 mod 的各版本互斥（持久力 / 持久力 Prime / 执刑官 持久力） ---------- */
@@ -208,8 +226,20 @@
     if (keepAura && MOD[keepAura.n] && MOD[keepAura.n].c === 'aura') S.aura.mod = keepAura;
   }
   function save() {
+    S.v = STORE_VER;
     try { if (typeof syncCfgs === 'function') syncCfgs(); } catch (e) { /* 忽略 */ }
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* 隐私模式忽略 */ }
+    try {
+      var raw = JSON.stringify(S);
+      // 覆盖前把最后一份「能解析的」旧档留作备份，主档坏掉时可回退
+      var old = null;
+      try { old = localStorage.getItem(STORE_KEY); } catch (e2) { old = null; }
+      if (old) {
+        try { JSON.parse(old); localStorage.setItem(BAK_KEY, old); } catch (e3) { /* 坏档不备份 */ }
+      }
+      localStorage.setItem(STORE_KEY, raw);
+    } catch (e) {
+      note('存档写入失败：' + (e && e.message ? e.message : e));
+    }
   }
   /** 槽位 mod 归一成 {n, rank}；查不到就丢（weapon=true 时查 WMOD） */
   function normSlotMod(m, weapon) {
@@ -233,9 +263,17 @@
   }
   function load() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return false;
-      var o = JSON.parse(raw);
+      var raw = localStorage.getItem(STORE_KEY), o = null, fromBak = false;
+      if (raw) { try { o = JSON.parse(raw); } catch (e0) { o = null; } }
+      if (!o) {
+        try {
+          raw = localStorage.getItem(BAK_KEY);
+          o = raw ? JSON.parse(raw) : null;
+          fromBak = !!o;
+        } catch (e1) { o = null; }
+      }
+      if (!o) return false;
+      LOADED_VER = o.v || 1;
       if (!FRAMES[o.frame] || !Array.isArray(o.slots) || o.slots.length !== 8) return false;
       S.frame = o.frame; S.reactor = !!o.reactor; S.exilus = !!o.exilus;
       S.slots = o.slots; S.aura = o.aura || { polarity: null, mod: null }; S.ex = o.ex || { polarity: null, mod: null };
@@ -280,6 +318,8 @@
         var key = famOf(sl.mod.n);
         if (seen[key]) sl.mod = null; else seen[key] = true;
       });
+      if (fromBak) note('主存档损坏，已从最近一次备份恢复');
+      S.v = STORE_VER;
       return true;
     } catch (e) { return false; }
   }
@@ -356,6 +396,7 @@
     return {
       reactor: S.reactor,
       aura: { polarity: S.aura.polarity, mod: pick(S.aura) },
+      aura2: S.aura2 ? { polarity: S.aura2.polarity, mod: pick(S.aura2) } : null,
       slots: S.slots.map(function (s) { return { polarity: s.polarity, mod: pick(s) }; }),
       exilus: S.exilus ? { polarity: S.ex.polarity, mod: pick(S.ex) } : null
     };
@@ -660,6 +701,10 @@
   function makeSlot(ref, slot, kindLabel) {
     var node = el('div', 'slot' + (slot.mod ? ' filled' : ' empty'));
     node.dataset.ref = ref;
+    node.tabIndex = 0;                     // 键盘可聚焦：Enter / Space 打开选择器或移除
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', kindLabel +
+      (slot.mod ? '：' + label(slot.mod.n) + '，按 Enter 移除' : '，按 Enter 选择 MOD'));
     if (slot.mod) node.draggable = true;   // 已装的槽可以拖到别的槽（目标有 mod 则交换）
     var pol = slot.polarity;
     node.style.setProperty('--pol', polColor(pol));
@@ -963,15 +1008,21 @@
     var fbox = $('#formaBox');
     if (!fbox) return plan;
     fbox.innerHTML = '';
-    var used = formaCount();
+    var spent = formaSpent();
     var fh = el('div', 'fh');
     fh.appendChild(el('span', null, 'Forma 已用'));
-    fh.appendChild(el('span', 'forma-count', String(used)));
+    var fs = el('span', 'forma-count', String(spent.total));
+    var detail = [];
+    if (spent.normal) detail.push('普通 ' + spent.normal);
+    if (spent.umbra) detail.push('暗影 ' + spent.umbra);
+    if (spent.omni) detail.push('万能 ' + spent.omni);
+    if (detail.length) fs.title = detail.join(' · ');
+    fh.appendChild(fs);
     fbox.appendChild(fh);
     var jbox = el('div', 'joint-box');
     fbox.appendChild(jbox);
-    renderJoint(jbox, jointFrame());
-    if (false) {
+    renderJoint(jbox, jointFrame(plan));
+    if (!plan.fits) {
       fbox.appendChild(el('div', 'hint bad',
         '还差 ' + plan.deficit + ' 容量，最少再上 ' + formaNeed(plan) + '：'));
       var list = el('ol', 'plan-list');
@@ -996,13 +1047,19 @@
     }
     return plan;
   }
-  function formaCount() {
-    var base = defaultPolarities(S.frame);
-    var n = 0;
-    S.slots.forEach(function (s, i) { if (s.polarity !== base[i]) n++; });
-    if (S.ex.polarity) n++;
-    return n;
+  function formaSpent() {
+    var base = defaultPolarities(S.frame), out = { normal: 0, umbra: 0, omni: 0, total: 0 };
+    function add(p) {
+      if (p === 'umbra') out.umbra += 1;
+      else if (p === 'omni') out.omni += 1;
+      else out.normal += 1;
+      out.total += 1;
+    }
+    S.slots.forEach(function (s, i) { if (s.polarity !== base[i]) add(s.polarity); });
+    if (S.ex && S.ex.polarity) add(S.ex.polarity);
+    return out;
   }
+  function formaCount() { return formaSpent().total; }
   /* ---------- 总渲染 ---------- */
   var lastInfo = null;
   function guard(name, fn) {
@@ -1079,7 +1136,7 @@
     var info = renderPanel();
     lastInfo = info;
     renderCapacity(info);
-    guard('formaFrame', function () { renderJoint($('#formaFrame'), jointFrame()); });
+    guard('formaFrame', function () { renderJoint($('#formaFrame'), jointFrame(E.formaPlan(engineBuild()))); });
     $('#frameName').textContent = label(S.frame);
     if (ZH[S.frame]) $('#frameName').title = S.frame;
     $('#reactorToggle').checked = S.reactor;
@@ -1482,30 +1539,6 @@
   }
 
   /* ---------- 武器槽 / 赋能槽 / 源力石槽 的 DOM ---------- */
-  function makeWeaponSlot(ref, slot, kindLabel, locked, polLocked) {
-    var node = makeSlot(ref, slot, kindLabel);
-    if (locked || polLocked) {
-      var badge = node.querySelector('.slot-pol');
-      if (badge) { badge.disabled = true; badge.style.opacity = '0.55'; }
-      node.classList.add('locked');
-    }
-    var isStance = String(ref).split(':')[2] === 'stance';
-    if (isStance && slot.mod && (WMOD[slot.mod.n] || MOD[slot.mod.n])) {
-      var mod = WMOD[slot.mod.n] || MOD[slot.mod.n];
-      var rel = E.polRelation(mod, slot.polarity);
-      var base = WE.STANCE_GAIN || 5;
-      var gain = rel === 'match' ? base * 2 : base;
-      var foot = node.querySelector('.slot-foot');
-      var c = foot && foot.querySelector('.cost');
-      if (c) {
-        c.textContent = '+' + gain + ' 容量';
-        c.className = 'cost gain' + (rel === 'match' ? ' doubled' : '');
-        c.title = '架势/姿态 MOD 给配卡加容量（匹配极性 ' + (rel === 'match' ? '+10' : '+5') + '）';
-      }
-      node.title = '架势/姿态 MOD：给配卡加容量，不消耗容量';
-    }
-    return node;
-  }
   function renderArcSlot(host, key, type, idx) {
     var real = arcTypeAt(type, idx);
     var pool = arcanePool(real || type);
@@ -1802,6 +1835,7 @@
             row.appendChild(el('div', 'mname', (tau ? (c.tau || c.n || '') : (c.n || ''))));
             row.appendChild(el('div', 'meff', o.label + (o.note ? '（' + o.note + '）' : '')));
             row.appendChild(el('div', 'mdrain', '+' + v + (o.u === 'flat' ? '' : '%')));
+            if (tau) row.appendChild(el('span', 'sh-tau', 'TAU ×1.5'));
             row.onclick = function () {
               S.shard = S.shard || [];
               S.shard[idx] = { c: c.id, o: oi, tau: tau };
@@ -1883,17 +1917,17 @@
 
   /* ---------- 三套配卡联合极化（E.formaPlan3） ---------- */
   function modOf(n) { return MOD[n] || WMOD[n] || null; }
-  function capAura(m) {
+  function capAura(m, pol) {
     if (!m) return null;
     var mod = modOf(m.n);
-    return mod ? { polarity: null, mod: { mod: mod, rank: m.rank } } : null;
+    return mod ? { polarity: pol == null ? null : pol, mod: { mod: mod, rank: m.rank } } : null;
   }
   function cfgMods(list, weapon) {
     var out = [];
     (list || []).forEach(function (m, idx) {
-      if (!m) return;
+      if (!m) { out.push(null); return; }         /* 空槽占位，保证与槽位极性一一对齐 */
       var mod = modOf(m.n);
-      if (!mod) return;
+      if (!mod) { out.push(null); return; }
       var pin = -1;
       if (weapon && (mod.s || []).some(function (st) {
         return /^dmg_(heat|cold|electricity|toxin|blast|radiation|magnetic|viral|corrosive|gas)$/.test(st[0]);
@@ -1907,15 +1941,16 @@
     for (var i = 0; i < 3; i++) {
       var c = (i === cur) ? frameCapture() : S.frameCfg[i];
       if (!c) {
-        out.push({ label: CFG_NAMES[i], cap: E.capacity({ reactor: S.reactor }).total, mods: [] });
+        out.push({ label: CFG_NAMES[i], cap: E.capacity({ reactor: S.reactor }).total, mods: [], ordered: true });
         continue;
       }
       var cap = E.capacity({
         reactor: S.reactor,
-        aura: capAura(c.aura),
-        aura2: capAura(c.aura2)
+        // 极性三套共用：这里必须传当前光环槽极性，否则容量会少算「匹配翻倍」
+        aura: capAura(c.aura, S.aura.polarity),
+        aura2: capAura(c.aura2, S.aura2 ? S.aura2.polarity : null)
       }).total;
-      out.push({ label: CFG_NAMES[i], cap: cap, mods: cfgMods(c.slots, false) });
+      out.push({ label: CFG_NAMES[i], cap: cap, mods: cfgMods(c.slots, false), ordered: true });
     }
     return out;
   }
@@ -1927,7 +1962,7 @@
     for (var i = 0; i < 3; i++) {
       var c = (i === cur) ? weapCapture(st) : (st.cfg && st.cfg[i]);
       if (!c) {
-        out.push({ label: CFG_NAMES[i], cap: WE.capacity({ catalyst: st.catalyst, hasStance: false, stanceGain: 0 }).total, mods: [] });
+        out.push({ label: CFG_NAMES[i], cap: WE.capacity({ catalyst: st.catalyst, hasStance: false, stanceGain: 0 }).total, mods: [], ordered: true });
         continue;
       }
       var gain = 0;
@@ -1937,16 +1972,33 @@
         else if (sm) gain = (sm.p && st.stance.polarity === sm.p) ? WE.STANCE_GAIN * 2 : WE.STANCE_GAIN;
       }
       var cap = WE.capacity({ catalyst: st.catalyst, hasStance: melee, stanceGain: gain }).total;
-      out.push({ label: CFG_NAMES[i], cap: cap, mods: cfgMods(c.slots, true) });
+      out.push({ label: CFG_NAMES[i], cap: cap, mods: cfgMods(c.slots, true), ordered: true });
     }
     return out;
   }
-  function jointFrame() {
-    try { syncCfgs(); } catch (e) {} return E.formaPlan3(frameConfigs(), S.slots.map(function (s) { return s.polarity; })); }
-  function jointWeap(name) {
+  function jointFrame(livePlan) {
     try { syncCfgs(); } catch (e) {}
-    var st = weapState(name);
-    return E.formaPlan3(weapConfigs(name), (st.slots || []).map(function (s) { return s.polarity; }));
+    var cfgs = frameConfigs(), cur = cfgOf('frame');
+    var j = E.formaPlan3(cfgs, S.slots.map(function (s) { return s.polarity; }));
+    if (livePlan && j.configs[cur]) {      /* 当前配置直接复用主容量卡的数字，杜绝同屏两口径 */
+      j.configs[cur].used = livePlan.used;
+      j.configs[cur].cap = livePlan.capacity.total;
+      j.configs[cur].over = Math.max(0, livePlan.used - livePlan.capacity.total);
+      j.fits = j.configs.every(function (c) { return !c.over; });
+    }
+    return j;
+  }
+  function jointWeap(name, live) {
+    try { syncCfgs(); } catch (e) {}
+    var st = weapState(name), cfgs = weapConfigs(name), cur = cfgOf(name);
+    var j = E.formaPlan3(cfgs, (st.slots || []).map(function (s) { return s.polarity; }));
+    if (live && j.configs[cur]) {
+      j.configs[cur].used = live.used;
+      j.configs[cur].cap = live.cap;
+      j.configs[cur].over = Math.max(0, live.used - live.cap);
+      j.fits = j.configs.every(function (c) { return !c.over; });
+    }
+    return j;
   }
 
   function boardPlans() {
@@ -2122,6 +2174,14 @@
   document.addEventListener('dragend', function () {
     dragSrc = null;
     clearDropMarks();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains('slot')) return;   // 内层按钮自己处理
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    ev.preventDefault();
+    t.click();
   });
   document.addEventListener('click', function (ev) {
     var slotNode = ev.target.closest('.slot');
@@ -3573,10 +3633,11 @@
         dl.appendChild(row);
       });
       var totalRow = el('div', 'wdmg-row total');
-      totalRow.appendChild(el('span', 'wdmg-k', '总计'));
+      totalRow.appendChild(el('span', 'wdmg-k', '总计（直伤）'));
       totalRow.appendChild(numNode('wdmg-v', panel.total ? panel.total : '—', panel.total || 0,
         panel.base == null ? null : panel.base));
-      if (panel.base != null) totalRow.title = '单次总伤害 · 原值 ' + panel.base + '（未装 MOD 时）';
+      totalRow.title = '直伤总和：各伤害类型相加，不含暴击期望、多重与射速加成' +
+        (panel.base != null ? ' · 原值 ' + panel.base + '（未装 MOD 时）' : '');
       dl.appendChild(totalRow);
       gDmg.appendChild(dl);
       pb.appendChild(gDmg);
@@ -3681,7 +3742,7 @@
     center.appendChild(grid);
     /* 本板块的极化小结（总览在顶部） */
     var fb = el('div', 'wforma');
-    renderJoint(fb, jointWeap(name));
+    renderJoint(fb, jointWeap(name, { used: use.used, cap: cap.total }));
     center.appendChild(fb);
 
     /* ---------- 右栏：赋能（上）+ 功能槽（下） ---------- */
