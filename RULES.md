@@ -378,4 +378,9 @@ python tools/build_powers_zh.py  # 技能简中 → data/powers-zh.js
 - **套装字段**：`gdata` 的 MOD 也输出 `set` / `sv`（Umbra / Sacrifice 数值型套装生效所必需）。
 - 守卫：`test.js` 断言词条第 5 位合法、暴击伤害只进 `critdmg`、pvp 标记与 uniqueName 一致、`WDATA.mods.length === 0`、架势 MOD 集中在 `gdata`（78 张）。
 
+## 工程层：渲染与持久化（2026-12-02，阶段三）
 
+- `render()` 末尾不再同步 `save()`，改为 `scheduleSave()`：250ms 合并写盘，`beforeunload` / 页面隐藏时 `flushSave()` 立即落盘；写失败调用 `note()` 提示。
+- `guard(name, fn)` 在捕获异常时除记录 `window.__errs` 外，调用 `note('模块 ... 渲染失败：...')`，错误可见而非静默。
+- 选择器搜索输入 120ms 防抖，避免每次击键整表重绘。
+- 控制台冒烟：Chrome headless 加载 `index.html` 无 Uncaught；`node tests/test.js` 359 通过。

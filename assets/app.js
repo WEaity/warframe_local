@@ -1063,7 +1063,11 @@
   /* ---------- 总渲染 ---------- */
   var lastInfo = null;
   function guard(name, fn) {
-    try { fn(); } catch (e) { window.__errs = window.__errs || {}; window.__errs[name] = e && (e.stack || e.message); }
+    try { fn(); } catch (e) {
+      window.__errs = window.__errs || {};
+      window.__errs[name] = e && (e.stack || e.message);
+      if (note) note('模块 ' + name + ' 渲染失败：' + (e && (e.message || e)));
+    }
   }
 
   /* ---------- 板块展开 / 收缩 ---------- */
@@ -1150,8 +1154,20 @@
     guard('formaTop', function () { renderFormaTop(); });
     guard('folds', applyFolds);
     document.body.classList.toggle('over-cap', !E.formaPlan(info.build).fits);
-    save();
+    scheduleSave();
   }
+  /* 渲染只标记脏，写出延后到 250ms 合并，避免每次全量重绘都落盘 */
+  var SAVE_T = null;
+  function scheduleSave() {
+    if (SAVE_T) return;
+    SAVE_T = setTimeout(function () { SAVE_T = null; try { save(); } catch (e) { note('存档写入失败：' + (e && (e.message || e))); } }, 250);
+  }
+  function flushSave() {
+    if (SAVE_T) { clearTimeout(SAVE_T); SAVE_T = null; }
+    try { save(); } catch (e) {}
+  }
+  window.addEventListener('beforeunload', flushSave);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushSave(); });
 
 /* ================= 现代子系统（2026-11-28 重建层） ================= */
   var GD = window.WF_GDATA || null;
@@ -2545,9 +2561,11 @@
     input.style.display = '';
     input.value = '';
     input.placeholder = placeholder;
+    var _qT = null;
     input.oninput = function () {
       pickerState.query = input.value;
-      renderer($('#dlgBody'));
+      if (_qT) clearTimeout(_qT);
+      _qT = setTimeout(function () { _qT = null; renderer($('#dlgBody')); }, 120);
     };
     $('.dialog').classList.toggle('wide', !!opts.wide);
     var sortBox = $('#dlgSort');
