@@ -1,0 +1,1504 @@
+{
+ "generated": "2026-12-02",
+ "frames": {
+  "built": 119,
+  "raw": 120,
+  "missing": [
+   "Orion & Sirius"
+  ],
+  "extra": [],
+  "diffs": [],
+  "pol_drop": [
+   {
+    "frame": "Sirius & Orion",
+    "built": [
+     "madurai",
+     "naramon"
+    ],
+    "raw": [
+     "madurai",
+     "naramon",
+     "aura"
+    ],
+    "uniqueName": "/Lotus/Powersuits/SiriusOrion/OrionSuit"
+   }
+  ]
+ },
+ "weapons": {
+  "built": 571,
+  "raw": 616,
+  "missing": [
+   "Balla",
+   "Balla",
+   "Cyath",
+   "Cyath",
+   "Dehtat",
+   "Dehtat",
+   "Dokrahm",
+   "Ekwana Ii Jai",
+   "Ekwana Ii Ruhang",
+   "Ekwana Jai",
+   "Ekwana Jai Ii",
+   "Ekwana Ruhang",
+   "Ekwana Ruhang Ii",
+   "Jai",
+   "Jai Ii",
+   "Jayap",
+   "Korb",
+   "Kronsh",
+   "Kronsh",
+   "Kroostra",
+   "Kwath",
+   "Laka",
+   "Mewan",
+   "Mewan",
+   "Ooltha",
+   "Ooltha",
+   "Peye",
+   "Plague Akwin",
+   "Plague Bokwin",
+   "Plague Keewar",
+   "Plague Keewar",
+   "Plague Kripath",
+   "Plague Kripath",
+   "Rabvee",
+   "Ruhang",
+   "Ruhang Ii",
+   "Seekalla",
+   "Sepfahn",
+   "Shtung",
+   "Vargeet Ii Jai",
+   "Vargeet Ii Ruhang",
+   "Vargeet Jai",
+   "Vargeet Jai Ii",
+   "Vargeet Ruhang",
+   "Vargeet Ruhang Ii"
+  ],
+  "extra": [],
+  "diffs": [
+   {
+    "weapon": "认知 & 冲击",
+    "en": "Ack & Brunt",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "天薙刀",
+    "en": "Amanata",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双头蛇",
+    "en": "Amphis",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "夺魂死神",
+    "en": "Anku",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "甲龙双拳",
+    "en": "Ankyros",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "甲龙双拳 Prime",
+    "en": "Ankyros Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "弧电振子锤",
+    "en": "Arca Titron",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "星舟 & 帆",
+    "en": "Argo & Vel",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "疆南星刺",
+    "en": "Arum Spinosa",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "阿特拉克斯",
+    "en": "Atterax",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "溶灵尊",
+    "en": "Azothane",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "玻之武杖",
+    "en": "Bo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "玻之武杖 Prime",
+    "en": "Bo Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "螺钉拐刃",
+    "en": "Boltace",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "破损珽杖",
+    "en": "Broken Scepter",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "破碎的战争之剑",
+    "en": "Broken War",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "卡德斯",
+    "en": "Cadus",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "鹤鸵长戟",
+    "en": "Cassowar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "灼蚀变体镰",
+    "en": "Caustacyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "陶瓷匕首",
+    "en": "Ceramic Dagger",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "裸鳃刃",
+    "en": "Cerata",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "天仓·悲痛之刃",
+    "en": "Ceti Lacera",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "眼镜蛇 & 鹤",
+    "en": "Cobra & Crane",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "眼镜蛇 & 鹤 Prime",
+    "en": "Cobra & Crane Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终幕·灼蚀变体镰",
+    "en": "Coda Caustacyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终幕·蚂蟥",
+    "en": "Coda Hirudo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终幕·米尔",
+    "en": "Coda Mire",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终幕·噬轮",
+    "en": "Coda Motovore",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终幕·病囊飞刃",
+    "en": "Coda Pathocyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "闪劫",
+    "en": "Corufell",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "闪劫 Prime",
+    "en": "Corufell Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "克洛诺斯",
+    "en": "Cronus",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "达克拉 Prime",
+    "en": "Dakra Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "暗黑匕首",
+    "en": "Dark Dagger",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "暗黑分合剑",
+    "en": "Dark Split-Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "暗黑长剑",
+    "en": "Dark Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "技巧之剑",
+    "en": "Destreza",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "技巧之剑 Prime",
+    "en": "Destreza Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "Dex 达克拉双剑",
+    "en": "Dex Dakra",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "Dex 侍刃",
+    "en": "Dex Nikana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "怒斩",
+    "en": "Dorrclave",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "龙之侍刃",
+    "en": "Dragon Nikana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "斩肉双刀",
+    "en": "Dual Cleavers",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "苍穹双剑",
+    "en": "Dual Ether",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "烈焰双剑",
+    "en": "Dual Heat Swords",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "恶脓双斧",
+    "en": "Dual Ichor",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双短柄战镰",
+    "en": "Dual Kamas",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双短柄战镰 Prime",
+    "en": "Dual Kamas Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "凯瑞斯双刀",
+    "en": "Dual Keres",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "凯瑞斯双刀 Prime",
+    "en": "Dual Keres Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "锋月双斧",
+    "en": "Dual Raza",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "空刃双刀",
+    "en": "Dual Skana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双子恶行",
+    "en": "Dual Viciss",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "佐伦双斧",
+    "en": "Dual Zoren",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "佐伦双斧 Prime",
+    "en": "Dual Zoren Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "雷石祭",
+    "en": "Edun",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "映声战锤",
+    "en": "Ekhein",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "三叶坚韧",
+    "en": "Endura",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "苍穹匕首",
+    "en": "Ether Daggers",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "苍穹死神",
+    "en": "Ether Reaper",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "苍穹之剑",
+    "en": "Ether Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "猎鹰轮",
+    "en": "Falcor",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "狼牙",
+    "en": "Fang",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "狼牙 Prime",
+    "en": "Fang Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "重击巨锤",
+    "en": "Fragor",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "重击巨锤 Prime",
+    "en": "Fragor Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "弗拉克斯",
+    "en": "Furax",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "弗拉克斯·亡魂",
+    "en": "Furax Wraith",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "加拉亚 Prime",
+    "en": "Galariak Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "迦伦提恩",
+    "en": "Galatine",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "迦伦提恩 Prime",
+    "en": "Galatine Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "电流刺索",
+    "en": "Galvacord",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "加扎勒反曲刀",
+    "en": "Gazal Machete",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "尸鬼电锯",
+    "en": "Ghoulsaw",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "战刃",
+    "en": "Glaive",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "战刃 Prime",
+    "en": "Glaive Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "格拉姆",
+    "en": "Gram",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "格拉姆 Prime",
+    "en": "Gram Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "关刀",
+    "en": "Guandao",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "关刀 Prime",
+    "en": "Guandao Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "军扇",
+    "en": "Gunsen",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "军扇 Prime",
+    "en": "Gunsen Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "哈利卡",
+    "en": "Halikar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "哈利卡·亡魂",
+    "en": "Halikar Wraith",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "和谐",
+    "en": "Harmony",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "憎恨",
+    "en": "Hate",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "烈焰匕首",
+    "en": "Heat Dagger",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "烈焰长剑",
+    "en": "Heat Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "赫利俄光锤",
+    "en": "Heliocor",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "暮斩",
+    "en": "Hespar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "蚂蟥",
+    "en": "Hirudo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "清刚",
+    "en": "Innodem",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "喷射战锤",
+    "en": "Jat Kittag",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "喷射锁镰",
+    "en": "Jat Kusar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "蛇颚刀",
+    "en": "Jaw Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "短柄战镰",
+    "en": "Kama",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "凯洛斯特",
+    "en": "Karyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "凯洛斯特 Prime",
+    "en": "Karyst Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "卡提努之爪",
+    "en": "Keratinos",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "怯薛",
+    "en": "Kesheg",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "红隼",
+    "en": "Kestrel",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "红隼 Prime",
+    "en": "Kestrel Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "科加基",
+    "en": "Kogake",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "科加基 Prime",
+    "en": "Kogake Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "库鲁多",
+    "en": "Korrudo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "雷霆暴君",
+    "en": "Korumm",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "直镐",
+    "en": "Kreska",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "克鲁古尔",
+    "en": "Krohkur",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "皇家拐刃",
+    "en": "Kronen",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "皇家拐刃 Prime",
+    "en": "Kronen Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "赤毒·尸鬼电锯",
+    "en": "Kuva Ghoulsaw",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "赤毒·希尔德",
+    "en": "Kuva Shildeg",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "悲痛之刃",
+    "en": "Lacera",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "勒克塔",
+    "en": "Lecta",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "病变",
+    "en": "Lesion",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "马谢特砍刀",
+    "en": "Machete",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "马谢特砍刀·亡魂",
+    "en": "Machete Wraith",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "执法者",
+    "en": "Magistar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "咀嚼金杖",
+    "en": "Masseter",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "咀嚼金杖 Prime",
+    "en": "Masseter Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "牡狮神",
+    "en": "Mios",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "米尔",
+    "en": "Mire",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "MK1-玻之武杖",
+    "en": "Mk1-Bo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "MK1-弗拉克斯",
+    "en": "Mk1-Furax",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "海波斯库拉对剑",
+    "en": "Nami Skyla",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "海波斯库拉对剑 Prime",
+    "en": "Nami Skyla Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "海波单剑",
+    "en": "Nami Solo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "赤炎流星",
+    "en": "Nepheri",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "侍刃",
+    "en": "Nikana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "侍刃 Prime",
+    "en": "Nikana Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "降灵追猎者",
+    "en": "Ninkondi",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "降灵追猎者 Prime",
+    "en": "Ninkondi Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "奥比克斯",
+    "en": "Obex",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "欧玛",
+    "en": "Ohma",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "翁",
+    "en": "Okina",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "翁 Prime",
+    "en": "Okina Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "欧特鲁斯",
+    "en": "Orthos",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "欧特鲁斯 Prime",
+    "en": "Orthos Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "灵枢",
+    "en": "Orvius",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "鲮鲤剑 Prime",
+    "en": "Pangolin Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "鲮鲤剑",
+    "en": "Pangolin Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "心智之殁",
+    "en": "Paracesis",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "病囊飞刃",
+    "en": "Pathocyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "尖幡",
+    "en": "Pennant",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "等离子长剑",
+    "en": "Plasma Sword",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双雄",
+    "en": "Praedos",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "骄傲",
+    "en": "Pride",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "棱晶·斩肉双刀",
+    "en": "Prisma Dual Cleavers",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "棱晶·马谢特砍刀",
+    "en": "Prisma Machete",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "棱晶·奥比克斯",
+    "en": "Prisma Obex",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "棱晶·欧玛",
+    "en": "Prisma Ohma",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "棱晶·空刃",
+    "en": "Prisma Skana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "普罗沃",
+    "en": "Prova",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "普罗沃·破坏者",
+    "en": "Prova Vandal",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "感染连枷",
+    "en": "Pulmonars",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "毒囊骨茧",
+    "en": "Pupacyst",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "威震武扇",
+    "en": "Quassus",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "威震武扇 Prime",
+    "en": "Quassus Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "绯红·暗黑匕首",
+    "en": "Rakta Dark Dagger",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "收割者 Prime",
+    "en": "Reaper Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "救赎者",
+    "en": "Redeemer",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "救赎者 Prime",
+    "en": "Redeemer Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "锐卡斯",
+    "en": "Ripkas",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "电匕怪杰",
+    "en": "Rumblejack",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "古声",
+    "en": "Ruvox",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "三宝聚",
+    "en": "Sampotes",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "圣洁·执法者",
+    "en": "Sancti Magistar",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "沙罗之牙",
+    "en": "Sarofang",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "沙罗之牙 Prime",
+    "en": "Sarofang Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "蛇刃",
+    "en": "Sarpa",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "分裂斩斧",
+    "en": "Scindo",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "分裂斩斧 Prime",
+    "en": "Scindo Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "脊椎节鞭",
+    "en": "Scoliac",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "保障·勒克塔",
+    "en": "Secura Lecta",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "电能斩锯",
+    "en": "Serro",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "双节尺棍",
+    "en": "Shaku",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "希芙",
+    "en": "Sheev",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "西伯利亚冰锤",
+    "en": "Sibear",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "西格玛 & 南极座",
+    "en": "Sigma & Octantis",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "席瓦 & 神盾",
+    "en": "Silva & Aegis",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "席瓦 & 神盾 Prime",
+    "en": "Silva & Aegis Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "空刃",
+    "en": "Skana",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "空刃 Prime",
+    "en": "Skana Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "影生",
+    "en": "Skiajati",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "屠煞",
+    "en": "Slaytra",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "丝蛛皇",
+    "en": "Spinnerex",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "诡计之刃",
+    "en": "Stropha",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "赤阳 & 幽月",
+    "en": "Sun & Moon",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "业珀",
+    "en": "Syam",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "恶龙",
+    "en": "Sydon",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "枢议·赫利俄光锤",
+    "en": "Synoid Heliocor",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "塔克 & 卢格",
+    "en": "Tak & Lug",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "龙辰",
+    "en": "Tatsu",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "龙辰 Prime",
+    "en": "Tatsu Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "铁钩手甲",
+    "en": "Tekko",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "铁钩手甲 Prime",
+    "en": "Tekko Prime",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "终极·螺钉拐刃",
+    "en": "Telos Boltace",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "信条·集议",
+    "en": "Tenet Agendus",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "信条·枢密",
+    "en": "Tenet Exec",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   },
+   {
+    "weapon": "信条·格里高利",
+    "en": "Tenet Grigori",
+    "field": "ms",
+    "built": 1.0,
+    "raw": null
+   }
+  ],
+  "diff_count": 225
+ },
+ "summary": {
+  "frames_built": 119,
+  "frames_raw": 120,
+  "frame_field_diffs": 0,
+  "frame_pol_diffs": 1,
+  "frame_missing": 1,
+  "frame_extra": 0,
+  "weapons_built": 571,
+  "weapons_raw": 616,
+  "weapon_field_diffs": 225,
+  "weapon_missing": 45,
+  "mods_built": 607,
+  "mod_rank_diffs": 0
+ },
+ "mods": {
+  "built": 607,
+  "raw_total": 1809,
+  "not_in_raw": [],
+  "not_in_raw_count": 0,
+  "diffs": [],
+  "diff_count": 0
+ }
+}

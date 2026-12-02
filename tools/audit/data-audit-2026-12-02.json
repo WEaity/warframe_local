@@ -1,0 +1,1583 @@
+{
+  "generatedAt": "2026-12-02T07:26:58.358Z",
+  "totals": {
+    "dataBytes": 2519003,
+    "dataKb": 2460,
+    "dataGzipKb": 422.8,
+    "evalMsTotal": 26.8,
+    "scriptTagCount": 13,
+    "repoSizeNote": "raw/ 22.6MB 不随页面加载；_backups/ 9.0MB 为历史 zip"
+  },
+  "inventory": [
+    {
+      "file": "data/data.js",
+      "bytes": 148217,
+      "kb": 144.7,
+      "gzipKb": 27.5,
+      "evalMs": 1.7664
+    },
+    {
+      "file": "data/zh.js",
+      "bytes": 48546,
+      "kb": 47.4,
+      "gzipKb": 19.4,
+      "evalMs": 0.6842
+    },
+    {
+      "file": "data/zh2.js",
+      "bytes": 745723,
+      "kb": 728.2,
+      "gzipKb": 113.4,
+      "evalMs": 7.0615
+    },
+    {
+      "file": "data/sets.js",
+      "bytes": 4260,
+      "kb": 4.2,
+      "gzipKb": 1.5,
+      "evalMs": 0.1366
+    },
+    {
+      "file": "data/powers.js",
+      "bytes": 225426,
+      "kb": 220.1,
+      "gzipKb": 43.4,
+      "evalMs": 1.7946
+    },
+    {
+      "file": "data/powers-zh.js",
+      "bytes": 198398,
+      "kb": 193.7,
+      "gzipKb": 50.3,
+      "evalMs": 1.2103
+    },
+    {
+      "file": "data/powers-fill.js",
+      "bytes": 5409,
+      "kb": 5.3,
+      "gzipKb": 2.4,
+      "evalMs": 0.1687
+    },
+    {
+      "file": "data/passive-zh.js",
+      "bytes": 16128,
+      "kb": 15.8,
+      "gzipKb": 4.5,
+      "evalMs": 0.2076
+    },
+    {
+      "file": "data/gdata.js",
+      "bytes": 501751,
+      "kb": 490,
+      "gzipKb": 76.5,
+      "evalMs": 7.4851
+    },
+    {
+      "file": "data/cdata.js",
+      "bytes": 190585,
+      "kb": 186.1,
+      "gzipKb": 29.5,
+      "evalMs": 1.9296
+    },
+    {
+      "file": "data/adata.js",
+      "bytes": 138379,
+      "kb": 135.1,
+      "gzipKb": 14.3,
+      "evalMs": 1.2604
+    },
+    {
+      "file": "data/shard.js",
+      "bytes": 3017,
+      "kb": 2.9,
+      "gzipKb": 1,
+      "evalMs": 0.1037
+    },
+    {
+      "file": "data/wdata.js",
+      "bytes": 293164,
+      "kb": 286.3,
+      "gzipKb": 39.1,
+      "evalMs": 3.0144
+    }
+  ],
+  "setStats": {
+    "D.frames": {
+      "count": 119,
+      "uniqueNames": 119,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 0,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 119
+    },
+    "D.mods": {
+      "count": 397,
+      "uniqueNames": 397,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 397,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "G.weapons": {
+      "count": 571,
+      "uniqueNames": 570,
+      "dupNames": 1,
+      "dupNamesSample": [
+        "魔典"
+      ],
+      "uniqueUniqueNames": 571,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "G.mods": {
+      "count": 607,
+      "uniqueNames": 607,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 607,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "W.weapons": {
+      "count": 28,
+      "uniqueNames": 28,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 28,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "W.mods": {
+      "count": 531,
+      "uniqueNames": 531,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 531,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "C.units": {
+      "count": 94,
+      "uniqueNames": 94,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 94,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "C.mods": {
+      "count": 237,
+      "uniqueNames": 237,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 237,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    },
+    "A.arcanes": {
+      "count": 124,
+      "uniqueNames": 124,
+      "dupNames": 0,
+      "dupNamesSample": [],
+      "uniqueUniqueNames": 124,
+      "dupUniqueNames": 0,
+      "dupUniqueNamesSample": [],
+      "missingUniqueName": 0
+    }
+  },
+  "crossDataset": {
+    "D~G": {
+      "shared": 0,
+      "coreEqual": 0,
+      "coreDivergent": 0,
+      "divergentSample": [],
+      "duplicatePayloadKb": 0
+    },
+    "D~W": {
+      "shared": 0,
+      "coreEqual": 0,
+      "coreDivergent": 0,
+      "divergentSample": [],
+      "duplicatePayloadKb": 0
+    },
+    "D~C": {
+      "shared": 0,
+      "coreEqual": 0,
+      "coreDivergent": 0,
+      "divergentSample": [],
+      "duplicatePayloadKb": 0
+    },
+    "G~W": {
+      "shared": 528,
+      "coreEqual": 0,
+      "coreDivergent": 528,
+      "divergentSample": [
+        {
+          "n": "Fass 颂歌",
+          "u": "/Lotus/Upgrades/Grimoire/FassAuraMod",
+          "fields": [
+            "n"
+          ],
+          "a": {
+            "p": "naramon",
+            "d": 4,
+            "r": 3
+          },
+          "b": {
+            "p": "naramon",
+            "d": 4,
+            "r": 3
+          }
+        },
+        {
+          "n": "Jahu 颂歌",
+          "u": "/Lotus/Upgrades/Grimoire/JahuAuraMod",
+          "fields": [
+            "n"
+          ],
+          "a": {
+            "p": "madurai",
+            "d": 4,
+            "r": 3
+          },
+          "b": {
+            "p": "madurai",
+            "d": 4,
+            "r": 3
+          }
+        },
+        {
+          "n": "Khra 颂歌",
+          "u": "/Lotus/Upgrades/Grimoire/KhraAuraMod",
+          "fields": [
+            "n"
+          ],
+          "a": {
+            "p": "naramon",
+            "d": 4,
+            "r": 3
+          },
+          "b": {
+            "p": "naramon",
+            "d": 4,
+            "r": 3
+          }
+        },
+        {
+          "n": "Lohk 颂歌",
+          "u": "/Lotus/Upgrades/Grimoire/LohkAuraMod",
+          "fields": [
+            "n"
+          ],
+          "a": {
+            "p": "madurai",
+            "d": 4,
+            "r": 3
+          },
+          "b": {
+            "p": "madurai",
+            "d": 4,
+            "r": 3
+          }
+        },
+        {
+          "n": "Netra 神祈",
+          "u": "/Lotus/Upgrades/Grimoire/NetraStrikeMod",
+          "fields": [
+            "n"
+          ],
+          "a": {
+            "p": "madurai",
+            "d": 10,
+            "r": 3
+          },
+          "b": {
+            "p": "madurai",
+            "d": 10,
+            "r": 3
+          }
+        }
+      ],
+      "duplicatePayloadKb": 0
+    },
+    "G~C": {
+      "shared": 0,
+      "coreEqual": 0,
+      "coreDivergent": 0,
+      "divergentSample": [],
+      "duplicatePayloadKb": 0
+    },
+    "W~C": {
+      "shared": 0,
+      "coreEqual": 0,
+      "coreDivergent": 0,
+      "divergentSample": [],
+      "duplicatePayloadKb": 0
+    }
+  },
+  "zh": {
+    "zh2Mods": 1603,
+    "referencedUniqueNames": 2061,
+    "usedEntries": 1244,
+    "unusedEntries": 359,
+    "unusedKb": 71.2,
+    "entriesWithNameOnly": 25,
+    "referencedWithoutZhEntry": 817,
+    "zhOldKeys": 1360,
+    "zhOldStaleKeys": 436,
+    "zhOldStaleSample": [
+      "Accelerated Deflection",
+      "Acidic Spittle",
+      "Aerial Bond",
+      "Aerial Prospectus",
+      "Afterburner",
+      "Air Time",
+      "Ambush",
+      "Ammo Case",
+      "Ammo Chain",
+      "Anabolic Pollination"
+    ],
+    "frameZhResolvableInRaw": 120,
+    "rawFrameCount": 121,
+    "dFramesWithUniqueName": 0,
+    "gWeaponsNoZh": 0,
+    "wWeaponsNoZh": 0
+  },
+  "orphans": {
+    "counts": {
+      "augmentOwnerNotFrame": 0,
+      "dModSetNotInSets": 6,
+      "gWeaponStanceMissing": 225,
+      "wFrameKeyNotInFrames": 0,
+      "wFrameWeaponMissing": 0,
+      "cExaltCompKeyNotFrame": 0,
+      "cExaltCompWeaponMissing": 2,
+      "cExaltCompClawMissing": 2,
+      "powersFrameNotInFrames": 0,
+      "powersZhFrameNotInFrames": 8,
+      "passiveFrameNotInFrames": 1,
+      "frameWithoutPowers": 0,
+      "frameWithoutPassive": 0
+    },
+    "augmentOwnerNotFrame": [],
+    "dModSetNotInSets": [
+      "Hawk",
+      "Ashen",
+      "Boneblade",
+      "Raptor",
+      "Spider",
+      "Femur"
+    ],
+    "gWeaponStanceMissing": [
+      {
+        "weapon": "Dex 侍刃",
+        "stf": "Nikanas"
+      },
+      {
+        "weapon": "Dex 达克拉双剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "三叶坚韧",
+        "stf": "Rapiers"
+      },
+      {
+        "weapon": "三宝聚",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "业珀",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "丝蛛皇",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "佐伦双斧",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "佐伦双斧 Prime",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "侍刃",
+        "stf": "Nikanas"
+      },
+      {
+        "weapon": "侍刃 Prime",
+        "stf": "Nikanas"
+      },
+      {
+        "weapon": "保障·勒克塔",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "信条·枢密",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "信条·格里高利",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "信条·莉薇娅",
+        "stf": "Two-Handed Nikana"
+      },
+      {
+        "weapon": "信条·集议",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "克洛诺斯",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "克鲁古尔",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "关刀",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "关刀 Prime",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "军扇",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "军扇 Prime",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "凯旋之爪",
+        "stf": "Claws"
+      },
+      {
+        "weapon": "凯旋之爪 Prime",
+        "stf": "Claws"
+      },
+      {
+        "weapon": "凯洛斯特",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "凯洛斯特 Prime",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "凯瑞斯双刀",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "凯瑞斯双刀 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "分裂斩斧",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "分裂斩斧 Prime",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "创伤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "创伤 Prime",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "加扎勒反曲刀",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "加拉亚 Prime",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "勇气·恶龙",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "勒克塔",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "卡德斯",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "卡提努之爪",
+        "stf": "Claws"
+      },
+      {
+        "weapon": "双头蛇",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "双子克鲁古尔",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "双子巴萨克",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "双短柄战镰",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "双短柄战镰 Prime",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "双节尺棍",
+        "stf": "Nunchaku"
+      },
+      {
+        "weapon": "双雄",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "咀嚼金杖",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "咀嚼金杖 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "和谐",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "哈利卡",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "哈利卡·亡魂",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "喷射战锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "喷射锁镰",
+        "stf": "Blade And Whip"
+      },
+      {
+        "weapon": "圣洁·执法者",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "塔克 & 卢格",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "大力士",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "天仓·悲痛之刃",
+        "stf": "Blade And Whip"
+      },
+      {
+        "weapon": "天薙刀",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "天顶之星",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "夺魂死神",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "奥比克斯",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "威震武扇",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "威震武扇 Prime",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "尖幡",
+        "stf": "Two-Handed Nikana"
+      },
+      {
+        "weapon": "尸鬼电锯",
+        "stf": "Assault Saw"
+      },
+      {
+        "weapon": "屠煞",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "希芙",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "席瓦 & 神盾",
+        "stf": "Sword And Shield"
+      },
+      {
+        "weapon": "席瓦 & 神盾 Prime",
+        "stf": "Sword And Shield"
+      },
+      {
+        "weapon": "库鲁多",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "弗拉克斯",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "弗拉克斯·亡魂",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "弧电振子锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "影生",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "怒斩",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "怯薛",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "恶狼战锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "恶脓双斧",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "恶龙",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "悲痛之刃",
+        "stf": "Blade And Whip"
+      },
+      {
+        "weapon": "感染连枷",
+        "stf": "Nunchaku"
+      },
+      {
+        "weapon": "愤怒",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "憎恨",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "战争之剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "战争之剑 Prime",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "战刃",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "战刃 Prime",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "执法者",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "技巧之剑",
+        "stf": "Rapiers"
+      },
+      {
+        "weapon": "技巧之剑 Prime",
+        "stf": "Rapiers"
+      },
+      {
+        "weapon": "提佩多",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "提佩多 Prime",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "收割者 Prime",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "救赎者",
+        "stf": "Gunblade"
+      },
+      {
+        "weapon": "救赎者 Prime",
+        "stf": "Gunblade"
+      },
+      {
+        "weapon": "斩肉双刀",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "星舟 & 帆",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "暗黑分合剑",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "暗黑匕首",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "暗黑长剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "暮斩",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "枢议·赫利俄光锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "格拉姆",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "格拉姆 Prime",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "棱晶·奥比克斯",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "棱晶·斩肉双刀",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "棱晶·欧玛",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "棱晶·马谢特砍刀",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "欧特鲁斯",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "欧特鲁斯 Prime",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "欧玛",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "毒囊骨茧",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "沙罗之牙",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "沙罗之牙 Prime",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "海波单剑",
+        "stf": "Dual Nikanas"
+      },
+      {
+        "weapon": "海波斯库拉对剑",
+        "stf": "Dual Nikanas"
+      },
+      {
+        "weapon": "海波斯库拉对剑 Prime",
+        "stf": "Dual Nikanas"
+      },
+      {
+        "weapon": "清刚",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "溶灵尊",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "灵枢",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "灼蚀变体镰",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "烈焰匕首",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "烈焰双剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "烈焰长剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "牡狮神",
+        "stf": "Blade And Whip"
+      },
+      {
+        "weapon": "狼牙",
+        "stf": "Dual Daggers"
+      },
+      {
+        "weapon": "狼牙 Prime",
+        "stf": "Dual Daggers"
+      },
+      {
+        "weapon": "猎鹰轮",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "玻之武杖",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "玻之武杖 Prime",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "瓦斯提枪刃",
+        "stf": "Gunblade"
+      },
+      {
+        "weapon": "甲龙双拳",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "甲龙双拳 Prime",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "电匕怪杰",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "电流刺索",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "电能斩锯",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "疆南星刺",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "病变",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "病囊飞刃",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "皇家拐刃",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "皇家拐刃 Prime",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "直镐",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "真月武扇",
+        "stf": "Warfans"
+      },
+      {
+        "weapon": "眼镜蛇 & 鹤",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "眼镜蛇 & 鹤 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "短柄战镰",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "破损珽杖",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "破碎的战争之剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "科加基",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "科加基 Prime",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "空刃",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "空刃 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "空刃双刀",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "等离子长剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "米尔",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "红隼",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "红隼 Prime",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "终幕·噬轮",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "终幕·灼蚀变体镰",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "终幕·病囊飞刃",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "终幕·米尔",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "终幕·蚂蟥",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "终极·螺钉拐刃",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "绯红·暗黑匕首",
+        "stf": "Daggers"
+      },
+      {
+        "weapon": "翁",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "翁 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "脉纹 Prime",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "脊椎节鞭",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "苍穹之剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "苍穹匕首",
+        "stf": "Dual Daggers"
+      },
+      {
+        "weapon": "苍穹双剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "苍穹死神",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "蚂蟥",
+        "stf": "Sparring"
+      },
+      {
+        "weapon": "蛇刃",
+        "stf": "Gunblade"
+      },
+      {
+        "weapon": "蛇颚刀",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "蜻蛉薙",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "蝰首骨妖",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "螺钉拐刃",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "裸鳃刃",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "西伯利亚冰锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "西格玛 & 南极座",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "认知 & 冲击",
+        "stf": "Sword And Shield"
+      },
+      {
+        "weapon": "诡计之刃",
+        "stf": "Gunblade"
+      },
+      {
+        "weapon": "赤毒·尸鬼电锯",
+        "stf": "Assault Saw"
+      },
+      {
+        "weapon": "赤毒·希尔德",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "赤炎流星",
+        "stf": "Dual Daggers"
+      },
+      {
+        "weapon": "赤阳 & 幽月",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "赫利俄光锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "达克拉 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "迦伦提恩",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "迦伦提恩 Prime",
+        "stf": "Heavy Blade"
+      },
+      {
+        "weapon": "通卡拐刃",
+        "stf": "Tonfas"
+      },
+      {
+        "weapon": "重击巨锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "重击巨锤 Prime",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "金璃剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "铁钩手甲",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "铁钩手甲 Prime",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "锋月双斧",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "锐卡斯",
+        "stf": "Claws"
+      },
+      {
+        "weapon": "闪劫",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "闪劫 Prime",
+        "stf": "Scythes"
+      },
+      {
+        "weapon": "阿特拉克斯",
+        "stf": "Whips"
+      },
+      {
+        "weapon": "降灵追猎者",
+        "stf": "Nunchaku"
+      },
+      {
+        "weapon": "降灵追猎者 Prime",
+        "stf": "Nunchaku"
+      },
+      {
+        "weapon": "陶瓷匕首",
+        "stf": "Dual Daggers"
+      },
+      {
+        "weapon": "雷石祭",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "雷霆暴君",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "马谢特砍刀",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "马谢特砍刀·亡魂",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "驱魔之刃",
+        "stf": "Glaives"
+      },
+      {
+        "weapon": "骄傲",
+        "stf": "Heavy Scythe"
+      },
+      {
+        "weapon": "鲮鲤剑",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "鲮鲤剑 Prime",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "鹤鸵长戟",
+        "stf": "Polearms"
+      },
+      {
+        "weapon": "龙之侍刃",
+        "stf": "Nikanas"
+      },
+      {
+        "weapon": "龙辰",
+        "stf": "Two-Handed Nikana"
+      },
+      {
+        "weapon": "龙辰 Prime",
+        "stf": "Two-Handed Nikana"
+      },
+      {
+        "weapon": "MK1-弗拉克斯",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "MK1-玻之武杖",
+        "stf": "Staves"
+      },
+      {
+        "weapon": "双子恶行",
+        "stf": "Dual Swords"
+      },
+      {
+        "weapon": "古声",
+        "stf": "Fists"
+      },
+      {
+        "weapon": "心智之殁",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "映声战锤",
+        "stf": "Hammers"
+      },
+      {
+        "weapon": "普罗沃",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "普罗沃·破坏者",
+        "stf": "Machetes"
+      },
+      {
+        "weapon": "棱晶·空刃",
+        "stf": "Swords"
+      },
+      {
+        "weapon": "脉纹",
+        "stf": "Scythes"
+      }
+    ],
+    "wFrameKeyNotInFrames": [],
+    "wFrameWeaponMissing": [],
+    "cExaltCompKeyNotFrame": [],
+    "cExaltCompWeaponMissing": [
+      "薇娜丽",
+      "薇娜丽 Prime"
+    ],
+    "cExaltCompClawMissing": [
+      "薇娜丽的利爪",
+      "薇娜丽的利爪 Prime"
+    ],
+    "powersFrameNotInFrames": [],
+    "powersZhFrameNotInFrames": [
+      "<ARCHWING> 圣使",
+      "<ARCHWING> 刺影",
+      "<ARCHWING> 陨蜓",
+      "<ARCHWING> 陨蜓 Prime",
+      "<ARCHWING> 鞘翅",
+      "虚空锐将",
+      "骨骸寡妇",
+      "Orion & Sirius"
+    ],
+    "passiveFrameNotInFrames": [
+      "Orion & Sirius"
+    ],
+    "frameWithoutPowers": [],
+    "frameWithoutPassive": []
+  },
+  "modStats": {
+    "statRows": 468,
+    "nullKeyRows": 391,
+    "modsAllNull": 333,
+    "modsWithAnyNull": 352,
+    "nonPctMappedCount": 4,
+    "nonPctMappedSample": [
+      {
+        "mod": "Adept Surge",
+        "stat": [
+          "hp",
+          "Health",
+          "",
+          [
+            -6.2,
+            -12.5,
+            -18.7,
+            -25
+          ]
+        ]
+      },
+      {
+        "mod": "Quick Charge",
+        "stat": [
+          "shield",
+          "Shield Capacity",
+          "",
+          [
+            -5,
+            -10,
+            -15,
+            -20
+          ]
+        ]
+      },
+      {
+        "mod": "Rising Skill",
+        "stat": [
+          "shield",
+          "Shield Capacity",
+          "",
+          [
+            -7.5,
+            -15,
+            -22.5,
+            -30
+          ]
+        ]
+      },
+      {
+        "mod": "Tempered Bound",
+        "stat": [
+          "shield",
+          "Shield Capacity",
+          "",
+          [
+            7.5,
+            15,
+            22.5,
+            30
+          ]
+        ]
+      }
+    ]
+  },
+  "floatNoise": {
+    "frames": {
+      "count": 13,
+      "sample": [
+        {
+          "n": "Atlas",
+          "f": "sp",
+          "v": 0.89999998
+        },
+        {
+          "n": "Follie",
+          "f": "sp",
+          "v": 0.94999999
+        },
+        {
+          "n": "Frost",
+          "f": "sp",
+          "v": 0.94999999
+        },
+        {
+          "n": "Frost Prime",
+          "f": "sp",
+          "v": 0.94999999
+        },
+        {
+          "n": "Grendel",
+          "f": "sp",
+          "v": 0.94999999
+        }
+      ]
+    },
+    "gWeapons": {
+      "count": 53,
+      "sample": [
+        {
+          "n": "丝蛛皇",
+          "f": "rng",
+          "v": 2.9963856
+        },
+        {
+          "n": "保障·勒克塔",
+          "f": "rng",
+          "v": 2.4963856
+        },
+        {
+          "n": "信条·集议",
+          "f": "rng",
+          "v": 2.5999999
+        },
+        {
+          "n": "分裂斩斧",
+          "f": "rng",
+          "v": 2.5999999
+        },
+        {
+          "n": "创伤",
+          "f": "rng",
+          "v": 2.9000001
+        }
+      ]
+    },
+    "wWeapons": {
+      "count": 0,
+      "sample": []
+    }
+  },
+  "weapons": {
+    "g": {
+      "label": "G",
+      "zeroTotal": [],
+      "badCc": [],
+      "badSc": [],
+      "meleeNoStfCount": 0,
+      "meleeNoStf": [],
+      "sumMismatchCount": 0,
+      "sumMismatchSample": []
+    },
+    "w": {
+      "label": "W",
+      "zeroTotal": [],
+      "badCc": [],
+      "badSc": [],
+      "meleeNoStfCount": 17,
+      "meleeNoStf": [
+        "Desert Wind",
+        "Desert Wind Prime",
+        "Diwata",
+        "Diwata Prime",
+        "Exalted Blade",
+        "Exalted Prime Blade",
+        "Exalted Umbra Blade",
+        "Garuda Prime Talons",
+        "Garuda Talons",
+        "Iron Staff",
+        "Iron Staff Prime",
+        "Shadow Claws",
+        "Shadow Claws Prime",
+        "Valkyr Prime Talons",
+        "Valkyr Talons",
+        "Whipclaw",
+        "Whipclaw Prime"
+      ],
+      "sumMismatchCount": 0,
+      "sumMismatchSample": []
+    }
+  },
+  "units": {
+    "count": 94,
+    "bySlot": {
+      "companion": 34,
+      "compweapon": 27,
+      "archwing": 5,
+      "archgun": 20,
+      "archmelee": 8
+    },
+    "noHp": [],
+    "noTotal": [
+      "搬运者",
+      "搬运者 Prime",
+      "死亡魔方",
+      "死亡魔方 Prime",
+      "电气浮囊",
+      "引灵",
+      "赫利俄斯",
+      "赫利俄斯 Prime",
+      "鹦鹉螺",
+      "鹦鹉螺 Prime",
+      "奥克绪罗斯",
+      "棱晶 阴影",
+      "阴影",
+      "阴影 Prime",
+      "塔克桑",
+      "蛟龙",
+      "蛟龙 Prime",
+      "镜像型库娃",
+      "寻猎型库狛",
+      "月刃狐帕菲拉",
+      "Helminth 疾冲者",
+      "匿踪型库狛",
+      "守卫扑猎达赛",
+      "铁甲狐帕菲拉",
+      "法老扑猎达赛",
+      "防护型库狛",
+      "突击型库狛",
+      "狡黠狐帕菲拉",
+      "笑面型库娃",
+      "猎杀型库狛",
+      "噬血型库娃",
+      "宰相扑猎达赛",
+      "薇娜丽",
+      "薇娜丽 Prime",
+      "利爪",
+      "圣使",
+      "鞘翅",
+      "刺影",
+      "陨蜓",
+      "陨蜓 Prime"
+    ],
+    "mrNull": 0
+  },
+  "arcanes": {
+    "count": 124,
+    "byType": {
+      "frame": 64,
+      "melee": 20,
+      "primary": 14,
+      "secondary": 26
+    },
+    "noRank": 0,
+    "noText": 0,
+    "duplicatedTextRows": 0
+  },
+  "meta": {
+    "buildDates": {
+      "data.js": "2026-11-25",
+      "gdata.js": "WFCD/warframe-items + DE PublicExport(zh)",
+      "wdata.js": "2026-11-26",
+      "cdata.js": "WFCD/warframe-items + DE PublicExport(zh)",
+      "adata.js": "WFCD/warframe-items Arcanes.json + DE PublicExport(zh) ExportRelicArcane_zh.json",
+      "shard.js": "wiki: Archon Shard"
+    },
+    "dataMtime": {
+      "data.js": "2026-12-01",
+      "zh.js": "2026-11-27",
+      "zh2.js": "2026-11-27",
+      "sets.js": "2026-12-01",
+      "powers.js": "2026-11-27",
+      "powers-zh.js": "2026-12-01",
+      "powers-fill.js": "2026-11-28",
+      "passive-zh.js": "2026-12-01",
+      "gdata.js": "2026-12-01",
+      "cdata.js": "2026-12-01",
+      "adata.js": "2026-12-01",
+      "shard.js": "2026-12-01",
+      "wdata.js": "2026-12-01"
+    }
+  },
+  "perf": {
+    "computePanelMs": 0.001,
+    "formaPlanMs": 0.004,
+    "weaponPanelMs": 0.002,
+    "modPoolSizes": {
+      "normal": 141,
+      "aura": 36,
+      "exilus": 69
+    }
+  }
+}
