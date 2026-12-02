@@ -17,7 +17,9 @@ window.WF_DATA = {
 key: hp/shield/armor/energy/str/dur/rng/eff/sprint/cast，null 表示只展示不参与计算
 c  : normal / aura / augment
 """
-import json, os, re
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib_parse as LP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'raw')
@@ -29,10 +31,10 @@ BAD_VARIANT = re.compile(r'/(Beginner|Intermediate|Expert)/')
 # 光环（Aura）的官方面板效果：DE 的文本标签经常被拆碎，这里按官方 wiki 语义逐条指定
 # 只有真正作用于「自己面板」的才写；作用于队友/敌人的一律留在展示层
 AURA_PANEL = {
-    'Physique': [('hp', 'maximum health', 1)],
-    'Stand United': [('armor', 'armor', 1)],
-    'Sprint Boost': [('sprint', 'sprint speed', 1)],
-    'Power Donation': [('str', 'ability strength', -1)],   # 官方是 −30% 技能强度
+    'Physique': [('hp', 1)],
+    'Stand United': [('armor', 1)],
+    'Sprint Boost': [('sprint', 1)],
+    'Power Donation': [('str', -1)],   # 官方是 −30% 技能强度
 }
 # 这些光环影响的是敌人，代码里若被误映射成玩家属性要强制清掉
 AURA_ENEMY = {'Corrosive Projection', 'Shield Disruption', 'Infested Impedance', 'EMP Aura'}
@@ -81,26 +83,13 @@ def parse_line(line):
 
 
 def parse_stats(mod):
+    """统一解析器：词条键、规范中文名、单位、每级数值、三态模式（第 5 位）。
+    以首级行数为列基准，跨级按词条身份对齐，缺级沿用上一级值。"""
     levels = mod.get('levelStats') or []
     if not levels:
         return [], []
-    cols = [parse_line(s) for s in levels[0]['stats']]
-    n = len(levels)
-    out, texts = [], []
-    for i in range(n):
-        texts.append([clean(s) for s in levels[i]['stats']])
-    for idx, first in enumerate(cols):
-        if not first:
-            # 无法解析的行：保留原文，保证与 texts 下标对齐
-            out.append([None, clean(levels[-1]['stats'][idx]), '', []])
-            continue
-        vals = []
-        for i in range(n):
-            line = levels[i]['stats'][idx] if idx < len(levels[i]['stats']) else None
-            p = parse_line(line) if line else None
-            vals.append(p['v'] if p else first['v'])
-        out.append([first['k'], first['l'], first['u'], vals])
-    return out, texts[-1]
+    texts = [[clean(s) for s in (lv.get('stats') or [])] for lv in levels]
+    return LP.parse_rows(levels, 'frame'), texts[-1]
 
 
 def load(name):
@@ -205,16 +194,17 @@ def main():
         stats, texts = parse_stats(m)
         if kind == 'aura':
             # 先把误映射的键清掉（如 Corrosive Projection 的「Armor」其实是敌方护甲）
+            want = dict(AURA_PANEL.get(m['name'], []))
             for st in stats:
-                st[0] = None
-            for key, word, sign in AURA_PANEL.get(m['name'], []):
-                for st in stats:
-                    if word in (st[1] or '').lower():
-                        st[0] = key
-                        st[3] = [round(v * sign, 3) for v in st[3]]
+                if st[0] in want:
+                    sign = want[st[0]]
+                    st[3] = [round(v * sign, 3) for v in st[3]]
+                else:
+                    st[0] = None
         entry = {
             'n': m['name'],
             'u': m.get('uniqueName'),
+            'pvp': 1 if '/PvPMods/' in (m.get('uniqueName') or '') else 0,
             'p': m.get('polarity') if m.get('polarity') in POLS else None,
             'd': abs(m.get('baseDrain') or 0),
             'r': m.get('fusionLimit', 0),

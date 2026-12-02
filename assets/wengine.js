@@ -50,7 +50,9 @@
     var m = mult || 1;
     (mod.s || []).forEach(function (st) {
       if (!st[0] || !st[3] || !st[3].length) return;
-      out[st[0]] = (out[st[0]] || 0) + E.statValue(st, rank) * m;
+      var v = E.statValue(st, rank) * m;
+      if (st[2] === 'x') v = (v - 1) * 100;   // x1.05 → +5%
+      out[st[0]] = (out[st[0]] || 0) + v;
     });
     return out;
   }
@@ -62,7 +64,9 @@
     var m = mult || 1;
     (mod.s || []).forEach(function (st) {
       if (!st[0] || !st[3] || !st[3].length) return;
-      out.push({ k: st[0], v: E.statValue(st, rank) * m, unit: st[2] || '' });
+      var v = E.statValue(st, rank) * m;
+      if (st[2] === 'x') v = (v - 1) * 100;
+      out.push({ k: st[0], v: v, unit: st[2] === 'x' ? '%' : (st[2] || '') });
     });
     return out;
   }

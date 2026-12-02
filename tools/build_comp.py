@@ -23,6 +23,9 @@ import io
 import json
 import os
 import re
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib_parse as LP
 
 RAW = _RAW
 OUT = os.path.join(_APP, 'cdata.js')
@@ -252,26 +255,15 @@ def mod_entry(m, zh):
     src = zh.get(m.get('uniqueName')) or {}
     typ = (m.get('type') or '').strip()
     lv = src.get('levelStats') or []
-    stats = {}
-    lines = []
-    for row in lv:
-        for st in (row.get('stats') or []):
-            p = parse_line(st)
-            lines.append(clean(st))
-            if not p or p[0] is None:
-                continue
-            key, label, unit, vals = p
-            if key not in stats:
-                stats[key] = [key, label, unit, []]
-            stats[key][3].append(vals[0])
-    for key, item in stats.items():
-        vals = item[3]
-        while len(vals) < max(1, len(lv)):
-            vals.append(vals[-1] if vals else 0)
+    if not lv:
+        lv = m.get('levelStats') or []
+    stats = LP.parse_rows(lv, 'companion')
+    lines = [clean(x) for x in ((lv[-1] or {}).get('stats') or [])] if lv else []
     return {
         'n': src.get('n') or m.get('name'),
         'en': m.get('name'),
         'u': m.get('uniqueName'),
+        'pvp': 1 if '/PvPMods/' in (m.get('uniqueName') or '') else 0,
         'p': (m.get('polarity') or '').lower() or None,
         'd': m.get('baseDrain') or 0,
         'r': m.get('fusionLimit') or 0,
@@ -280,7 +272,7 @@ def mod_entry(m, zh):
         'x': 0,
         'ry': m.get('rarity'),
         'k': (m.get('compatName') or ''),
-        's': [stats[k] for k in stats],
+        's': stats,
         't': lines,
     }
 

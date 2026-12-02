@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
-import os
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib_parse as LP
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 _APP = os.path.join(_ROOT, 'data')
@@ -240,35 +242,11 @@ def weapon_entry(w, kind, cnmap):
 
 
 def parse_line(line):
-    """把 '+165% 近战伤害' 这类中文数值行拆成 [key, label, unit, [vals]]。"""
-    t = clean(line)
-    if not t:
+    """兼容旧接口：返回 [key, label, unit, [value]]，label 统一为规范中文名。"""
+    r = LP.parse_line(line)
+    if not r:
         return None
-    m = VALUE_RE.match(t)
-    if not m:
-        return None
-    unit = m.group(2)
-    label = m.group(3).strip()
-    key = None
-    # 中文标签 → key
-    for cn, k in (
-        # 元素与 IPS 必须排在「伤害」之前，否则「毒素伤害」会被当成通用 +伤害
-        ('冲击', 'dmg_impact'), ('穿刺', 'dmg_puncture'), ('切割', 'dmg_slash'),
-        ('火焰', 'dmg_heat'), ('冰冻', 'dmg_cold'), ('电击', 'dmg_electricity'),
-        ('毒素', 'dmg_toxin'), ('爆炸', 'dmg_blast'), ('辐射', 'dmg_radiation'),
-        ('毒气', 'dmg_gas'), ('磁力', 'dmg_magnetic'), ('病毒', 'dmg_viral'),
-        ('腐蚀', 'dmg_corrosive'),
-        ('近战伤害', 'dmg'), ('伤害', 'dmg'), ('触发几率', 'status'),
-        ('暴击几率', 'crit'), ('暴击伤害', 'critdmg'), ('多重射击', 'ms'),
-        ('攻击速度', 'atkspd'), ('射速', 'firerate'), ('弹匣容量', 'mag'),
-        ('装填速度', 'reload'), ('穿透', 'punch'), ('攻击范围', 'range'),
-        ('连击时间', 'combo'), ('投射物速度', 'projspeed'),
-    ):
-        if cn in label:
-            key = k
-            break
-    return [key, label, unit, [float(m.group(1))]]
-
+    return [r['key'], r['label'], r['unit'], [r['value']]]
 
 def mod_entry(m, cnmap, zh):
     typ = m.get('type') or ''
@@ -299,38 +277,28 @@ def mod_entry(m, cnmap, zh):
     elif typ == 'Melee Mod':
         fam, cat = ['melee'], 'augment'
         owner = compat
+    elif typ == 'Shotgun Mod':
+        fam, cat = ['shotgun'], 'augment'
+        owner = compat
     else:
         return None
 
-    src = zh.get(m.get('uniqueName')) or {}
+    u = m.get('uniqueName') or ''
+    src = zh.get(u) or {}
     lv = src.get('levelStats') or []
-    stats = {}
-    lines = []
-    for row in lv:
-        for st in (row.get('stats') or []):
-            parsed = parse_line(st)
-            if not parsed:
-                lines.append(clean(st))
-                continue
-            lines.append(clean(st))
-            key, label, unit, vals = parsed
-            if key is None:
-                continue
-            if key not in stats:
-                stats[key] = [key, label, unit, []]
-            stats[key][3].append(vals[0])
-    for key, item in stats.items():
-        vals = item[3]
-        # 补齐到满级长度（缺级用上一级值）
-        n = max(1, len(lv))
-        while len(vals) < n:
-            vals.append(vals[-1] if vals else 0)
-    s = [stats[k] for k in stats]
+    # 展示文本用官方简中；数值行优先用简中（缺则回退英文），跨级按词条对齐
+    if not lv:
+        lv = m.get('levelStats') or []
+    s = LP.parse_rows(lv, 'weapon')
+    if not s and m.get('levelStats'):
+        s = LP.parse_rows(m.get('levelStats'), 'weapon')
+    lines = [clean(x) for x in ((lv[-1] or {}).get('stats') or [])] if lv else []
 
     entry = {
         'n': (zh.get(m.get('uniqueName')) or {}).get('n') or m.get('name'),
         'en': m.get('name'),
-        'u': m.get('uniqueName'),
+        'u': u,
+        'pvp': 1 if '/PvPMods/' in u else 0,
         'p': (m.get('polarity') or '').lower() or None,
         'd': m.get('baseDrain') or 0,
         'r': m.get('fusionLimit') or 0,
@@ -344,6 +312,12 @@ def mod_entry(m, cnmap, zh):
     }
     if owner:
         entry['w'] = owner
+    # 套装：modSet 记归属；modSetValues 只有数值型套装才有（Umbra / Sacrifice）
+    if m.get('modSet'):
+        entry['set'] = m['modSet'].rstrip('/').split('/')[-1].replace('SetMod', '')
+        sv = m.get('modSetValues')
+        if sv:
+            entry['sv'] = [round(v, 3) for v in sv]
     return entry
 
 

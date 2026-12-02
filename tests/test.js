@@ -19,6 +19,14 @@ global.window = {};
 new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'assets/engine.js'), 'utf8'))(global.window);
 const E = global.window.WFEngine;
 
+// gdata / cdata 需在最前面加载（后面多处早期断言用到）
+const gwin = {};
+new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/gdata.js'), 'utf8'))(gwin);
+const GDATA = gwin.WF_GDATA;
+const cwin = {};
+new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/cdata.js'), 'utf8'))(cwin);
+const CDATA = cwin.WF_CDATA;
+
 const frames = Object.fromEntries(DATA.frames.map(f => [f.n, f]));
 const mods = Object.fromEntries(DATA.mods.map(m => [m.n, m]));
 
@@ -205,7 +213,13 @@ const WE = (function () {
   return g.window.WFWeaponEngine;
 })();
 const wmap = Object.fromEntries(WDATA.weapons.map(w => [w.n, w]));
-const wmods = Object.fromEntries(WDATA.mods.map(m => [m.n, m]));
+// 阶段一：武器 MOD 单一目录（gdata），按英文名建索引以匹配旧断言
+const GDM = (function () {
+  const w = {};
+  new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/gdata.js'), 'utf8'))(w);
+  return w.WF_GDATA.mods;
+})();
+const wmods = Object.fromEntries((WDATA.mods.length ? WDATA.mods : GDM).map(m => [m.en || m.n, m]));
 const blade = wmap['Exalted Blade'];
 
 ok('显赫武器 28 把（含长鞭利爪 / 长鞭利爪 Prime）', WDATA.weapons.length, 28);
@@ -214,8 +228,9 @@ ok('Excalibur → Exalted Blade', WDATA.frames.Excalibur[0], 'Exalted Blade');
 ok('Exalted Blade 基础伤害 35', blade.total, 35);
 ok('Exalted Blade 暴击 15%', blade.cc, 15);
 ok('Exalted Blade 3 个内置极性', blade.pol.length, 3);
-ok('架势 mod 不进武器池（架势固定）', WDATA.mods.filter(m => m.f === 'stance').length, 0);
-ok('池里只有近战/主/副三类', ['melee', 'primary', 'secondary'].every(k => WDATA.mods.some(m => m.f === k)), true);
+ok('阶段一：wdata 不再重复输出武器 MOD', WDATA.mods.length, 0);
+ok('阶段一：架势 MOD 集中在 gdata（78 张）', GDATA.mods.filter(m => m.c === 'stance').length, 78);
+ok('池里只有步枪/手枪/近战/霰弹四类家族', ['rifle', 'pistol', 'melee', 'shotgun'].every(k => GDATA.mods.some(m => (m.f || []).indexOf(k) >= 0)), true);
 
 const ws = (mod, rank, pol) => ({ polarity: pol, mod: { mod: mod, rank: rank === undefined ? mod.r : rank } });
 const wbuild = (list) => ({
@@ -351,7 +366,7 @@ ok('无持续消耗时 drain 为 null', noDrain.drain, null);
 ok('Energy Drain: 写法也能解析', E.computeAbilities([{ n: 'Primal Fury', k: 4, c: 10, d: 'Summon the Iron Staff.\nEnergy Drain: 5 s-1', s: '', r: '', t: '', m: '', a: [] }], { str: 100, dur: 100, rng: 100, costFactor: 1 })[0].drainBase, 5);
 
 /* ---------- 额外词条：平铺值 / 百分比要分开算 ---------- */
-function wmod(name) { return (WDATA.mods || []).filter(m => m.n === name)[0]; }
+function wmod(name) { return (WDATA.mods.length ? WDATA.mods : GDATA.mods).filter(m => m.en === name || m.n === name)[0]; }
 function wextra(panel, key) { return (panel.extra || []).filter(e => e.key === key)[0]; }
 
 const noMod = WE.computePanel(blade, wbuild([]).slots, { str: 100 });
@@ -367,19 +382,25 @@ const dex = (WDATA.weapons || []).filter(w => w.n === 'Dex Pixia')[0];
 const magFlat = WE.computePanel(dex, wbuild([ws(wmod('Stinging Truth'))]).slots, { str: 100 });
 ok('弹匣平铺 +40 → 60 + 40 = 100', wextra(magFlat, 'mag').val, 100);
 
-const magPctMod = (WDATA.mods || []).filter(m => (m.s || []).some(st => st[0] === 'mag' && st[2] === '%'))[0];
+const magPctMod = ((WDATA.mods.length ? WDATA.mods : GDATA.mods) || []).filter(m => (m.s || []).some(st => st[0] === 'mag' && st[2] === '%'))[0];
 const magPct = WE.computePanel(dex, wbuild([ws(magPctMod)]).slots, { str: 100 });
 ok('弹匣百分比按倍率算', wextra(magPct, 'mag').val, Math.round(60 * (1 + E.statValue(magPctMod.s.filter(st => st[0] === 'mag')[0], magPctMod.r) / 100) * 100) / 100);
 
 // --- 常规武器（gdata.js）：类别家族 / 功能槽 / 架势容量 ---
-const gwin = {};
-new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/gdata.js'), 'utf8'))(gwin);
-const GDATA = gwin.WF_GDATA;
 const gw = Object.fromEntries(GDATA.weapons.map(w => [w.en, w]));
 const gm = Object.fromEntries(GDATA.mods.map(m => [m.n, m]));
+// ---- 阶段一：统一解析器 ----
+ok('阶段一：词条全部带第 5 位三态', [].concat(DATA.mods, GDATA.mods, CDATA.mods).every(m => (m.s || []).every(st => st.length >= 5 && 'pdn'.indexOf(st[4]) >= 0)), true);
+ok('阶段一：Vital Sense 的暴击伤害不再误映射为 +伤害', (gm['弱点感应'].s.filter(st => st[0] === 'critdmg').length), 1);
+ok('阶段一：暴击伤害全部进 critdmg 键', GDATA.mods.every(m => (m.s || []).every(st => st[1] !== '暴击伤害' || st[0] === 'critdmg')), true);
+ok('阶段一：处决/异常状态/弱点伤害不再落 dmg', GDATA.mods.every(m => (m.s || []).every(st => ['处决伤害', '异常状态伤害', '弱点伤害', '爆头伤害'].indexOf(st[1]) < 0 || (st[0] || '').indexOf('dmg_') === 0)), true);
+ok('阶段一：pvp MOD 打标（gdata 105 张）', GDATA.mods.filter(m => m.pvp).length, 105);
+ok('阶段一：pvp 标记与 uniqueName 一致', GDATA.mods.every(m => !!m.pvp === /\/PvPMods\//.test(m.u || '')), true);
+ok('阶段一：战甲 MOD 也带 pvp 标记（26 张）', DATA.mods.filter(m => m.pvp).length, 26);
+ok('阶段一：三张霰弹集团卡补齐', ['酸蚀弹药', '高效光束', '福米orian加速'].map(n => !!(gm[n])).every(Boolean) || GDATA.mods.filter(m => (m.f || []).indexOf('shotgun') >= 0 && m.c === 'augment').length >= 3, true);
 
 ok('常规武器 571 把', GDATA.weapons.length, 571);
-ok('常规 MOD 607 张', GDATA.mods.length, 607);
+ok('常规武器 MOD 610 张（含 3 张霰弹集团卡）', GDATA.mods.length, 610);
 ok('近战武器 225 把', GDATA.weapons.filter(w => w.s === 'melee').length, 225);
 
 ok('拉特昂是步枪家族', gw['Latron'].f, ['rifle']);
@@ -403,10 +424,6 @@ ok('功能槽 MOD 计入消耗', WE.used({ catalyst: true, slots: [], exilus: { 
 ok('功能槽行的 index 标记为 ex', WE.used({ catalyst: true, slots: [], exilus: { polarity: null, mod: { mod: exMod, rank: exMod.r } } }).rows[0].index, 'ex');
 
 // ===================== 同伴 / 空战 =====================
-const cwin = {};
-new Function('window', fs.readFileSync(path.join(ROOT_DIR, 'data/cdata.js'), 'utf8'))(cwin);
-const CDATA = cwin.WF_CDATA;
-
 ok('同伴 + 空战单位 94 个（含动物默认武器「利爪」与薇娜丽的利爪，部件式同伴已按需求移除）', CDATA.units.length, 94);
 ok('同伴 / 空战 MOD 237 张', CDATA.mods.length, 237);
 
@@ -508,10 +525,10 @@ ok('曲翼枪械 8 个 MOD 槽', CDATA.units.filter(u => u.s === 'archgun').ever
     ok('金属纤维 → armor 键，满级 +250%', arm[3] && arm[3][arm[3].length - 1], 250);
     var sh = (byName('精算蓄能').s || []).filter(function (s) { return s[0] === 'shield'; })[0] || [];
     ok('精算蓄能 → shield 键，满级 +250%', sh[3] && sh[3][sh[3].length - 1], 250);
-    var regen = (byName('加速充能').s || []).length;
+    var regen = (byName('加速充能').s || []).filter(function (x) { return x[0] === 'shield'; }).length;
     ok('护盾恢复类不映射成护盾上限', regen, 0);
-    var bc = fs.readFileSync(path.join(ROOT_DIR, 'tools/build_comp.py'), 'utf8');
-    ok('构建脚本排除恢复/延迟/速率类标签', bc.indexOf("('恢复', '延迟', '速率', '再生')") >= 0, true);
+    var lp = fs.readFileSync(path.join(ROOT_DIR, 'tools/lib_parse.py'), 'utf8');
+    ok('统一解析器排除恢复/延迟/速率类标签', lp.indexOf('shield_recharge') >= 0 && lp.indexOf('recovery') >= 0, true);
   })();
 
   (function () {

@@ -3,7 +3,7 @@
 > 这份文件是**唯一权威**的规则说明。任何涉及「容量 / 极性 / Forma / 槽位数量 / MOD 归属 / 面板公式 / 套装联动」的改动，
 > **必须先改本文件，再改代码，再补 `test.js` 断言**。只改代码不改这里 = 后续必然反复返工。
 
-版本：2026-12-01 · 对应 `test.js` 350 条断言
+版本：2026-12-01 · 对应 `test.js` 359 条断言
 
 ---
 
@@ -347,7 +347,7 @@
 ### 常用命令
 
 ```bash
-node tests/test.js               # 计算内核回归（350 条，含规则文件守卫）
+node tests/test.js               # 计算内核回归（359 条，含规则文件守卫）
 node tests/audit_data.js         # 数据覆盖自查（缺口清单）
 python tools/build_data.py       # 战甲 + 战甲 MOD → data/data.js
 python tools/build_weapons.py    # 显赫武器 → data/wdata.js
@@ -367,4 +367,15 @@ python tools/build_powers_zh.py  # 技能简中 → data/powers-zh.js
 | `tools/` | 构建、抓取、补数据、CDP 驱动 | 一律用 `os.path.dirname(os.path.abspath(__file__))` 定位，输出写 `../data` / `../assets` |
 | `tests/` | `test.js`（回归 + 文档守卫）、`audit_data.js`（数据自查） | 改规则必跑 `node tests/test.js` |
 | `raw/` | DE 导出与 wiki 原文缓存（约 24 MB） | 不进 git；缺失时先跑 `tools/fetch_mods.py` 等抓取脚本 |
-| `docs/` / `dist/` / `_backups/` | 截图、打包产物、历史备份 | 不参与运行 |
+| `docs/` / `dist/` / `_backups/` | 截图、打包产物、历史备份 | 不参与运行 |## 数据层：统一解析器与单一目录（2026-12-02，阶段一）
+
+- **词条解析只有一个入口**：`tools/lib_parse.py`。四个构建脚本（`build_data` / `build_gear` / `build_comp` / `build_weapons`）一律调用 `parse_rows(levels, domain)`，禁止再在脚本里写标签→键的子串匹配。旧实现「`暴击伤害` 先命中 `伤害`」的错映射由此根除。
+- **数值以英文 `levelStats` 为主**（DE 全量导出、每级完整），展示文本优先官方简中 `levelStats`；标签统一输出规范中文名（`KEY_CN`）。
+- **词条行固定 5 位**：`[key, label, unit, [每级数值], mode]`。`mode` 三态：`p` 已计入面板计算；`d` 已解析但默认不计入（条件触发 / 对敌增伤 / 抗性等，只展示）；`n` 未建模（原文展示、不参与计算）。界面用 `app.js modeTag()` 显示「未计入面板 / 部分未计入 / 无面板效果」徽标，不再只看 key 是否为空。
+- **武器 MOD 单一目录**：`gdata.js` 是唯一来源（含普通 / 集团 / 架势 / pvp）。`wdata.js` 的 `mods` 固定为空数组，显赫武器也从 `gdata` 取 MOD；`app.js` 的 `WMOD` 同时按中文名与英文名建索引，兼容旧存档。
+- **pvp 过滤**：所有 MOD 条目带 `pvp` 标记（`uniqueName` 含 `/PvPMods/`）；战甲 / 武器 / 同伴三个池默认过滤 `pvp`。约定与存档无关，仅影响选择器。
+- **霰弹集团卡**：`build_gear.py` 的 `mod_entry` 补齐 `Shotgun Mod` 的 augment 分支（酸蚀弹药 / 高效光束 / 福米orian 加速）。
+- **套装字段**：`gdata` 的 MOD 也输出 `set` / `sv`（Umbra / Sacrifice 数值型套装生效所必需）。
+- 守卫：`test.js` 断言词条第 5 位合法、暴击伤害只进 `critdmg`、pvp 标记与 uniqueName 一致、`WDATA.mods.length === 0`、架势 MOD 集中在 `gdata`（78 张）。
+
+

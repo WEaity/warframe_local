@@ -167,7 +167,9 @@
       (mod.s || []).forEach(function (stat) {
         var key = stat[0];
         if (!key || !(key in sums)) return;
-        sums[key] += statValue(stat, entry.rank) * mult;
+        var v = statValue(stat, entry.rank) * mult;
+        if (stat[2] === 'x') v = (v - 1) * 100;   // x1.05 → +5%
+        sums[key] += v;
       });
     });
 

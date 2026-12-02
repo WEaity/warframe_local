@@ -30,6 +30,16 @@
       cn = (tbl[mm.u] || {}).n;
       if (cn) CN_BY_EN[mm.n] = cn;
     });
+    // gdata / cdata 的 MOD 与武器：n 已是官方简中，en 是英文名，双向补齐
+    var gd = window.WF_GDATA, cd = window.WF_CDATA;
+    (gd ? (gd.mods || []) : []).concat(cd ? (cd.mods || []) : []).forEach(function (mm) {
+      if (!mm.en) return;
+      cn = (tbl[mm.u] || {}).n || mm.n;
+      if (cn && cn !== mm.en) CN_BY_EN[mm.en] = cn;
+    });
+    (gd ? (gd.weapons || []) : []).forEach(function (w) {
+      if (w.en && w.n && w.n !== w.en) CN_BY_EN[w.en] = w.n;
+    });
     for (i in ZH) { if (!CN_BY_EN[i]) CN_BY_EN[i] = ZH[i]; }   // 老对照兜底
     // 显赫武器官方中文名
     var wpl = ZH2.weapons || {};
@@ -72,7 +82,15 @@
   (function () {
     var all = D.mods.slice();
     if (WD) Array.prototype.push.apply(all, WD.mods || []);
-    all.forEach(function (m) { FAM_KNOWN[E.familyKey(m.n, ZH[m.n])] = true; });
+    var gd = window.WF_GDATA, cd = window.WF_CDATA;
+    if (gd) Array.prototype.push.apply(all, gd.mods || []);
+    if (cd) Array.prototype.push.apply(all, cd.mods || []);
+    all.forEach(function (m) {
+      FAM_KNOWN[E.familyKey(m.n, ZH[m.n] || (m.en && m.n !== m.en ? m.n : ''))] = true;
+    });
+    (gd ? (gd.mods || []) : []).concat(cd ? (cd.mods || []) : []).forEach(function (m) {
+      if (m.en) FAM_KNOWN[E.familyKey(m.en, m.n)] = true;
+    });
   })();
   var EDITION_RE = /^(执刑官|牺牲|暗影|并合|镀层)\s+/;
   var EDITION_RE_EN = /^(Archon|Primed|Umbral|Sacrificial|Amalgam|Galvanized)\s+/i;
@@ -1091,9 +1109,9 @@
         e.gear = true;
         if (e.stance == null && e.sp) e.stance = e.sp;
         if (e.slots == null) e.slots = 8;
-        WMAP[e.n] = e; GWEAP[e.n] = e;
+        WMAP[e.n] = e; GWEAP[e.n] = e; if (w.en) WMAP[w.en] = e;
       });
-      (GD.mods || []).forEach(function (m) { WMOD[m.n] = m; });
+      (GD.mods || []).forEach(function (m) { WMOD[m.n] = m; if (m.en) WMOD[m.en] = m; });
     }
     if (CD) {
       (CD.units || []).forEach(function (u) {
@@ -1103,7 +1121,7 @@
         e.stance = u.sp || u.stance || null;
         WMAP[e.n] = e; GWEAP[e.n] = e;
       });
-      (CD.mods || []).forEach(function (m) { WMOD[m.n] = m; });
+      (CD.mods || []).forEach(function (m) { WMOD[m.n] = m; if (m.en) WMOD[m.en] = m; });
     }
   })();
   function safePol(p) {
@@ -2192,6 +2210,7 @@
   }
   function modPool(kind) {
     return D.mods.filter(function (m) {
+      if (m.pvp) return false;
       if (kind === 'aura') return m.c === 'aura';
       if (kind === 'ex') return isExilus(m) && (m.c !== 'augment' || augMatch(m));
       if (m.c === 'normal') return true;
@@ -2299,6 +2318,28 @@
   function polFilter(m) {
     return !pickerState.pol || m.p === pickerState.pol;
   }
+  /** 词条三态徽标：p 已计入面板 / d 已解析但不计入 / n 未建模 */
+  function modeTag(m) {
+    if (!m || !(m.s || []).length) return null;
+    var p = 0, d = 0, n = 0;
+    (m.s || []).forEach(function (st) {
+      var mode = st[4] || (st[0] ? 'p' : 'n');
+      if (mode === 'p') p++; else if (mode === 'd') d++; else n++;
+    });
+    if (!d && !n) return null;
+    var sp, txt, tip;
+    if (!p) {
+      txt = n && d ? '未计入面板' : '无面板效果';
+      tip = '这张 MOD 的词条不落进当前面板字段（多为位移、抗性、条件触发或对敌增伤），只展示数值文本';
+    } else {
+      txt = '部分未计入';
+      tip = '面板计入 ' + p + ' 条；另有 ' + (d + n) + ' 条只展示：条件触发、对敌增伤或暂未建模的词条';
+    }
+    sp = el('span', 'mtag util', txt);
+    sp.title = tip;
+    return sp;
+  }
+
   function renderModList(body) {
     body.innerHTML = '';
     var pool = modPool(pickerState.kind).filter(function (m) {
@@ -2331,12 +2372,8 @@
       var main = el('div', 'mmain');
       var nameRow = el('div', 'mname');
       nameRow.appendChild(document.createTextNode(label(m.n)));
-      // 所有词条都不落在面板字段上（Exilus / 位移 / 抗性 / 触发类）→ 明确标注，避免「装了没反应」的困惑
-      if (m.c !== 'aura' && (m.s || []).length && (m.s || []).every(function (st) { return st[0] == null; })) {
-        var np = el('span', 'mtag util', '无面板效果');
-        np.title = '这张 MOD 的效果不属于生命 / 护盾 / 护甲 / 能量 / 技能四维等面板字段（多为位移、抗性、触发或资源类），只展示效果文本';
-        nameRow.appendChild(np);
-      }
+      var np = modeTag(m);
+      if (np) nameRow.appendChild(np);
       if (m.c === 'augment') nameRow.appendChild(el('span', 'mtag', '集团卡'));
       var tier = tierOf(m);
       if (tier === 'archon' && label(m.n).indexOf('执刑官') < 0) {
@@ -3804,7 +3841,7 @@
     if (isStance) return (CD ? CD.mods : []).filter(function (m) { return m.c === 'stance'; });
     // 同伴武器：动物的「利爪」用 Claws 家族；机器武器按主武器 / 近战 MOD 池
     if (w.s === 'compweapon') {
-      if (w.fixed) return ((CD && CD.mods) || []).filter(function (m) { return (m.k || '') === 'Claws'; });
+      if (w.fixed) return ((CD && CD.mods) || []).filter(function (m) { return (m.k || '') === 'Claws' && !m.pvp; });
       var fam = w.wf || 'primary';
       if (!GD) return [];
       // 机器武器：主武器类吃「步枪 / 霰弹 / 弓 / 狙击 / 榴弹」任一，近战类只吃近战 MOD
@@ -3812,11 +3849,12 @@
         ? ['melee']
         : ['rifle', 'shotgun', 'bow', 'sniper', 'launcher'];
       return GD.mods.filter(function (m) {
-        return (m.f || []).some(function (f) { return fams.indexOf(f) >= 0; });
+        return !m.pvp && (m.f || []).some(function (f) { return fams.indexOf(f) >= 0; });
       });
     }
     var all = (CD && CD.mods) || [];
     return all.filter(function (m) {
+      if (m.pvp) return false;
       if (!(m.f || []).length || m.f[0] !== w.s) return false;
       if (w.s !== 'companion') return true;
       // 专属（集团卡 / 预置技能）：只有本体英文名匹配才显示
@@ -3833,11 +3871,11 @@
   function weaponPool(w, ref) {
     if (w && w.unit) return unitPool(w, ref);
     var isStance = ref && String(ref).split(':')[2] === 'stance';
-    // 常规武器用 gdata 的 MOD 池（覆盖主手/副手/近战全部 MOD），
-    // 显赫武器仍用 wdata 的池——两边混用会出现同名不同 MOD 的重复行
-    var all = (w && w.gear) ? ((GD && GD.mods) || []) : ((WD && WD.mods) || []);
+    // 阶段一：武器 MOD 单一目录（gdata），显赫武器也读同一份，避免同名双份
+    var all = (GD && GD.mods) || [];
     var isEx = ref && String(ref).split(':')[2] === 'ex';
     return all.filter(function (m) {
+      if (m.pvp) return false;
       if (m.c === 'stance') {
         if (!isStance || w.s !== 'melee') return false;
         // 架势只列当前武器子类（空刃 → Swords）；子类没推断出来时全列
@@ -3910,6 +3948,8 @@
       row.appendChild(mpol);
       var main = el('div', 'mmain');
       var nameRow = el('div', 'mname', label(m.n));
+      var np = modeTag(m);
+      if (np) nameRow.appendChild(np);
       main.appendChild(nameRow);
       var eff = el('div', 'meff');
       describeWeapon(m, m.r).slice(0, 2).forEach(function (line) {

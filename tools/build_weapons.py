@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
-import os
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib_parse as LP
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 _APP = os.path.join(_ROOT, 'data')
@@ -93,25 +95,11 @@ def load(name):
 
 
 def parse_line(line):
-    """把「+60% <DT_FIRE_COLOR>Heat」变成 ('dmg_heat', 60, '%', 'Heat')。"""
-    s = TAG_RE.sub('', line).strip()
-    m = VALUE_RE.match(s)
-    if not m:
+    """兼容旧接口：[key, label, unit, [value]]，label 规范中文。"""
+    r = LP.parse_line(line)
+    if not r:
         return None
-    val = float(m.group(1))
-    unit = m.group(2) or ''
-    label = m.group(3).strip()
-    if label in ELEMENTS:
-        key = 'dmg_' + ELEMENTS[label]
-    else:
-        key = WKEY.get(label)
-        if key is None:
-            # 词条名可能带括号说明（如 Critical Chance (x2 for Heavy Attacks)）或前后缀
-            bare = re.sub(r'\s*\(.*?\)', '', label).strip()
-            key = WKEY.get(bare) or next(
-                (k for k in WKEY if bare.startswith(k)), None) and \
-                WKEY[next(k for k in WKEY if bare.startswith(k))]
-    return (key, label, unit, val)
+    return [r['key'], r['label'], r['unit'], [r['value']]]
 
 
 def parse_stats(mod):
@@ -225,29 +213,9 @@ def main():
         if m['name'] not in best or score > best[m['name']][0]:
             best[m['name']] = (score, m, fam)
 
+    # 2026-12-02 起武器 MOD 统一由 gdata.js 提供（单一目录：含 Shotgun 集团卡、
+    # pvp 标记与三态），wdata 不再重复输出，避免同名双份数据。
     wmods = []
-    for name, (_, m, fam) in best.items():
-        stats, texts = parse_stats(m)
-        if not stats and not texts:
-            continue
-        wmods.append({
-            'n': m['name'],
-            'u': m.get('uniqueName'),
-            'p': m.get('polarity') if m.get('polarity') in POLS else None,
-            'd': abs(m.get('baseDrain') or 0),
-            'r': m.get('fusionLimit', 0),
-            'f': fam,
-            'k': m.get('compatName'),
-            'ry': m.get('rarity'),
-            's': stats,
-            't': texts,
-        })
-        if m.get('modSet'):
-            wmods[-1]['set'] = m['modSet'].rstrip('/').split('/')[-1].replace('SetMod', '')
-            sv = m.get('modSetValues')
-            if sv:
-                wmods[-1]['sv'] = [round(v, 3) for v in sv]
-    wmods.sort(key=lambda x: (x['f'], x['n']))
 
     payload = {
         'meta': {
