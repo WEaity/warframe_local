@@ -673,6 +673,13 @@ ok('曲翼枪械 8 个 MOD 槽', CDATA.units.filter(u => u.s === 'archgun').ever
     var pinned = E.bestUsed(['madurai', 'madurai'], [{ p: 'vazarin', d: 14, pin: 1 }]);
     ok('元素 MOD 钉在原槽：槽 2 是 madurai 不匹配', pinned.used, 18);
     ok('不含 pin 时可自由摆放：放到槽 1 也 18', E.bestUsed(['fen', 'madurai'], [{ p: 'madurai', d: 14, pin: -1 }]).used, 7);
+    // 五：空槽占位 null 不能把联合规划摔死（拖拽交换后 gear 卡片曾整块只留标题）
+    var j5 = E.formaPlan3([
+      { label: '配置一', cap: 10, ordered: true,
+        mods: [null, { name: 'a', p: 'madurai', d: 8, pin: -1 }, { name: 'b', p: 'vazarin', d: 8, pin: -1 }] }
+    ], ['madurai', 'madurai', 'madurai']);
+    ok('联合规划容忍 null 空槽', !!(j5 && j5.configs && j5.plan), true);
+    ok('联合规划容忍 null 空槽并给出极化方案', j5.plan.length, 1);
   })();
 
   (function () {
@@ -782,6 +789,10 @@ ok('曲翼枪械 8 个 MOD 槽', CDATA.units.filter(u => u.s === 'archgun').ever
   ok('赋能槽：曲翼 / 曲翼近战没有赋能槽（官方）', [cnt.archwing, cnt.archmelee].join('/'), '0/0');
   ok('曲翼枪械两槽分别吃主手 / 副手赋能（arcTypeAt）', /if \(type === 'archgun'\) return idx === 1 \? 'secondary' : 'primary';/.test(appSrc), true);
   ok('赋能按稀有度上色（arcTier → TIERS）', /function arcTier\(a\)/.test(appSrc), true);
+  ok('修复：联合规划遇到空槽 null 不崩溃', /if \(m && m\.p\) cands\[m\.p\] = 1;/.test(fs.readFileSync(path.join(APP_DIR, 'engine.js'), 'utf8')), true);
+  ok('同一张 MOD 跨武器只装一次（weaponHolder 扫描已装备武器）',
+    /function weaponHolder\(name, modName\)[\s\S]{0,800}S\.weapons\[WEAPON_KEYS/.test(appSrc), true);
+  ok('跨武器重复装备给出手指引提示', /同一张 MOD 不能同时装备/.test(appSrc), true);
 })();
 
 const cMods = CDATA.mods.filter(m => (m.f || [])[0] === 'companion');

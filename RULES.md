@@ -3,7 +3,7 @@
 > 这份文件是**唯一权威**的规则说明。任何涉及「容量 / 极性 / Forma / 槽位数量 / MOD 归属 / 面板公式 / 套装联动」的改动，
 > **必须先改本文件，再改代码，再补 `test.js` 断言**。只改代码不改这里 = 后续必然反复返工。
 
-版本：2026-12-01 · 对应 `test.js` 359 条断言
+版本：2026-12-01 · 对应 `test.js` 364 条断言
 
 ---
 
@@ -347,7 +347,7 @@
 ### 常用命令
 
 ```bash
-node tests/test.js               # 计算内核回归（359 条，含规则文件守卫）
+node tests/test.js               # 计算内核回归（364 条，含规则文件守卫）
 node tests/audit_data.js         # 数据覆盖自查（缺口清单）
 python tools/build_data.py       # 战甲 + 战甲 MOD → data/data.js
 python tools/build_weapons.py    # 显赫武器 → data/wdata.js
@@ -383,4 +383,4 @@ python tools/build_powers_zh.py  # 技能简中 → data/powers-zh.js
 - `render()` 末尾不再同步 `save()`，改为 `scheduleSave()`：250ms 合并写盘，`beforeunload` / 页面隐藏时 `flushSave()` 立即落盘；写失败调用 `note()` 提示。
 - `guard(name, fn)` 在捕获异常时除记录 `window.__errs` 外，调用 `note('模块 ... 渲染失败：...')`，错误可见而非静默。
 - 选择器搜索输入 120ms 防抖，避免每次击键整表重绘。
-- 控制台冒烟：Chrome headless 加载 `index.html` 无 Uncaught；`node tests/test.js` 359 通过。
+- 控制台冒烟：Chrome headless 加载 `index.html` 无 Uncaught；`node tests/test.js` 364 通过。

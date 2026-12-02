@@ -453,6 +453,7 @@
     var n = pols.length, i, mask, s;
     var usedMask = 0, base = 0, rest = [];
     (mods || []).forEach(function (m) {
+      if (!m) return;                       /* 空槽占位（cfgMods 会保留 null） */
       if (m.pin != null && m.pin >= 0 && m.pin < n && !(usedMask & (1 << m.pin))) {
         usedMask |= 1 << m.pin;
         base += costOf(pols[m.pin], m.p, m.d);
@@ -524,7 +525,7 @@
     while (over > 0 && guard++ <= n) {
       var cands = {}, key;
       (configs || []).forEach(function (c) {
-        (c.mods || []).forEach(function (m) { if (m.p) cands[m.p] = 1; });
+        (c.mods || []).forEach(function (m) { if (m && m.p) cands[m.p] = 1; });
       });
       var best = null;
       for (var s = 0; s < n; s++) {

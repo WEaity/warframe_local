@@ -3088,13 +3088,38 @@
     };
   }
   /** 同一把武器里，同一张 mod（含各版本）只能装一次；返回 { index, name } */
-  function weaponHolder(name, modName) {
-    var st = weapState(name);
-    var key = famOf(modName);
-    for (var i = 0; i < st.slots.length; i++) {
-      if (st.slots[i].mod && famOf(st.slots[i].mod.n) === key) return { index: i, name: st.slots[i].mod.n };
+  var WEAPON_KEYS = ['primary', 'secondary', 'melee', 'companion', 'compweapon', 'archwing', 'archgun', 'archmelee'];
+  /** 武器名 → 装备栏位 key（用于「已装在哪）提示 */ 
+  function weaponKeyOf(name) {
+    for (var k = 0; k < WEAPON_KEYS.length; k++) {
+      if (S.weapons[WEAPON_KEYS[k]] === name) return WEAPON_KEYS[k];
     }
-    if (st.exu && st.exu.mod && famOf(st.exu.mod.n) === key) return { index: 'ex', name: st.exu.mod.n };
+    return null;
+  }
+  /**
+   * 同一张 MOD 的持有者（官方规则：同一套配装里一张 MOD 只能装一次）。
+   * 先查本武器各槽（含功能槽），再查其它已装备武器；返回 { index, name, weapon }，
+   * weapon 存在且不等于当前武器即跨武器重复。
+   */
+  function weaponHolder(name, modName) {
+    var key = famOf(modName);
+    function inWeapon(wn) {
+      var st = S.weap[wn];
+      if (!st || !Array.isArray(st.slots)) return null;
+      for (var i = 0; i < st.slots.length; i++) {
+        if (st.slots[i].mod && famOf(st.slots[i].mod.n) === key) return { index: i, name: st.slots[i].mod.n, weapon: wn };
+      }
+      if (st.exu && st.exu.mod && famOf(st.exu.mod.n) === key) return { index: 'ex', name: st.exu.mod.n, weapon: wn };
+      return null;
+    }
+    var hit = inWeapon(name);
+    if (hit) return hit;
+    for (var k = 0; k < WEAPON_KEYS.length; k++) {
+      var other = S.weapons[WEAPON_KEYS[k]];
+      if (!other || other === name) continue;
+      hit = inWeapon(other);
+      if (hit) return hit;
+    }
     return null;
   }
   function makeWeaponSlot(ref, slot, kindLabel, locked, polLocked) {
@@ -3980,6 +4005,13 @@
     var wname = parts[1];
     var sameMod = slot.mod && slot.mod.n === mod.n;
     var holder = weaponHolder(wname, mod.n);
+    /* 跨武器重复：另一件已装备的武器上有同一张 MOD，先卸下才能装（不自动搬，避免看不见的改动） */
+    if (holder !== null && holder.weapon && holder.weapon !== wname) {
+      var hk = weaponKeyOf(holder.weapon);
+      note('「' + label(mod.n) + '」已装在' + (GEAR_NAME[hk] || '另一件武器') + '「' + label(holder.weapon) +
+        '」，同一张 MOD 不能同时装备；请先在那里卸下');
+      return;
+    }
     if (holder !== null && String(holder.index) !== String(parts[2])) {
       var st = weapState(wname);
       var held = holder.index === 'ex' ? st.exu : st.slots[holder.index];
@@ -4055,7 +4087,12 @@
       row.appendChild(right);
       if (current.mod && current.mod.n === m.n) row.classList.add('on');
       var holder = weaponHolder(wname, m.n);
-      if (holder !== null && String(holder.index) !== String(parts[2])) {
+      if (holder !== null && holder.weapon && holder.weapon !== wname) {
+        row.classList.add('used');
+        var wt = el('span', 'mtag used', '已装 ' + (GEAR_NAME[weaponKeyOf(holder.weapon)] || '其它武器'));
+        wt.title = '「' + label(m.n) + '」已装在「' + label(holder.weapon) + '」上，同一张 MOD 不能同时装备';
+        nameRow.appendChild(wt);
+      } else if (holder !== null && String(holder.index) !== String(parts[2])) {
         row.classList.add('used');
         var wtag = el('span', 'mtag used', '槽 ' + (holder.index + 1) + ' 冲突');
         wtag.title = '「' + label(m.n) + '」与已装在槽 ' + (holder.index + 1) + '的「' + label(holder.name) + '」是同一张 MOD，不能同时装';
